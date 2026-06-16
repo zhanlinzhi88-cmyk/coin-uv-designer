@@ -1,0 +1,35 @@
+# Local product projects are intentionally not synced.
+projects/
+delivery-exports/
+client-projects/
+customer-files/
+
+# Generated artwork and temporary render folders.
+renders/
+render-output/
+mockup-output/
+production-output/
+tmp/
+temp/
+.cache/
+
+# QA/demo scratch output.
+qa-sandbox/
+test-output/
+
+# System and editor files.
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Python cache.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environment files.
+.env
+.env.*
+!.env.example

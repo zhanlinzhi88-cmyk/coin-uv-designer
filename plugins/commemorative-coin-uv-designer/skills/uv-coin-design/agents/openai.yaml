@@ -1,0 +1,5 @@
+interface:
+  display_name: "UV Coin Design"
+  short_description: "Design UV commemorative coins with production-safe print layers."
+  brand_color: "#245C73"
+  default_prompt: "Use $uv-coin-design to create a UV printed commemorative coin project."

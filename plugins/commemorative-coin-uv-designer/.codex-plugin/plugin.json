@@ -1,0 +1,21 @@
+{
+  "name": "commemorative-coin-uv-designer",
+  "version": "0.1.0",
+  "description": "Production-safe UV commemorative coin design workflow for Codex.",
+  "author": {
+    "name": "Local developer"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Commemorative Coin UV Designer",
+    "shortDescription": "Design UV commemorative coins with production-ready layer checks.",
+    "longDescription": "A local Codex plugin for staged international commemorative coin design, including UV color print layers, white raised relief channels, project folder setup, and factory handoff QA.",
+    "developerName": "Local developer",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": "Design a UV printed commemorative coin with front and reverse production layers."
+  }
+}

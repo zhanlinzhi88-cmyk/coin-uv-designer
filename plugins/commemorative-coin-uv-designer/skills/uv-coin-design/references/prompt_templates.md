@@ -30,12 +30,15 @@ This is a visual confirmation mockup only, not a production layer.
 ## Stage 3 Borderless CMYK Master
 
 ```text
-Create a flat, top-down CMYK color print master for the <front/reverse> side of a UV printed commemorative coin.
-Theme and composition: <approved mockup description>.
-Output only the actual UV color print artwork inside the safe circular print area.
-Do not include metal rim, coin blank edge, bevel, 3D thickness, shadow, lighting, display background, registration mark, cutline, or external environment.
+Use the user-confirmed Stage 2 effect image as the strict source image in an AI image generation/editing tool. Generate a flat, top-down UV printer CMYK color print master for the <front/reverse> side only. Do not generate from text-only prompt.
+This is an image-to-production conversion, not a new design. Preserve the approved subject, text, layout, proportions, pose, ornament placement, color accents, and overall visual identity from the mockup.
+Crop/isolate the selected side from the reference and convert it into a clean flat print layer. Keep the complete printable circular area inside the metal rim filled with the approved artwork: colored background field, text band, rays, texture, ornaments, main subject, and UV color accents. Remove only non-printing presentation elements: metal outer coin rim, blank coin edge, bevel, 3D thickness, cast shadow, studio lighting, display background, perspective, registration mark, cutline, and external environment.
+Do not redesign, recompose, replace the subject, change the text, change the pose, change the rim text path, invent new ornaments, or simplify into a different style.
+Keep one side only, centered on a square canvas, same circular artwork center, same apparent scale. The circular print area should be full-bleed color/artwork up to the trim line; white or transparent area is allowed only outside the circular print area.
 Preserve exact text: <text>.
-Use production-safe contrast for UV printing on <metal base>.
+Use production-safe contrast for UV printing on <metal base>; preserve the mockup's color hierarchy while making small text and key silhouettes slightly clearer for 40mm UV printing.
+Avoid: metal outer coin border, blank coin edge, bevel, mockup shadow, external background, floating isolated elements on white, missing inner background, missing text band, new composition, different art style, text changes, gray edge haze.
+After saving the file, save this prompt in production/stage3_cmyk_ai_prompt.md and record the confirmed source image, AI generation method, prompt file, and output file in production/cmyk_source_manifest.json.
 ```
 
 ## Stage 4 White Raised Relief Channel
@@ -43,6 +46,7 @@ Use production-safe contrast for UV printing on <metal base>.
 ```text
 Create a pure black and white White / Raised Relief Channel for the <front/reverse> UV print layer.
 Base it strictly on the approved CMYK Color Print Layer.
+Use the exact same canvas size, circle center, artwork scale, rotation, and text positions as the CMYK layer.
 White areas: <strategy elements>.
 Black areas: everything not printed in the white/raised channel.
 Do not add new elements, recompose the design, use gray, gradients, color, shadows, transparency, metallic effects, or the coin rim.

@@ -117,7 +117,7 @@ def main() -> None:
 
 - Stage 0/1 concept selection:
 - Stage 2 mockup approval:
-- Stage 3 CMYK + Raised Relief Strategy approval:
+- Stage 3 AI-generated CMYK + Raised Relief Strategy approval:
 - Stage 4 white channel approval:
 - Stage 5 final handoff:
 """,
@@ -148,6 +148,8 @@ def main() -> None:
         """# Manual UV Layer Checklist
 
 - [ ] Front and reverse both have CMYK and white raised relief layers.
+- [ ] CMYK source manifest records AI image generation/editing from the approved Stage 2 mockup.
+- [ ] CMYK layers are not script crops, threshold output, background-removal cutouts, or prompt-only redesigns.
 - [ ] Production layers contain no coin rim, blank edge, bevel, shadow, lighting, or display background.
 - [ ] Same-side CMYK and white channel dimensions match exactly.
 - [ ] Same-side center, scale, text position, and artwork position match.

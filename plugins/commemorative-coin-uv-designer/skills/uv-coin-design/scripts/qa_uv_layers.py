@@ -20,6 +20,7 @@ except ImportError as exc:  # pragma: no cover
 SIDES = ("front", "reverse")
 LAYER_TYPES = ("CMYK_Color_Print_Layer", "White_Raised_Relief_Channel")
 EXTENSIONS = (".png", ".tif", ".tiff", ".jpg", ".jpeg")
+REQUIRED_CMYK_METHOD = "ai_image_generation_from_confirmed_mockup"
 
 
 def parse_args() -> argparse.Namespace:
@@ -100,6 +101,40 @@ def main() -> None:
         raise SystemExit(f"Project folder does not exist: {project_dir}")
     if not production_dir.is_dir():
         errors.append(f"Missing production folder: {production_dir}")
+    else:
+        manifest_path = production_dir / "cmyk_source_manifest.json"
+        if not manifest_path.is_file():
+            errors.append(
+                "Missing production/cmyk_source_manifest.json. CMYK masters must record the user-confirmed effect image source."
+            )
+        else:
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                errors.append(f"Cannot read cmyk_source_manifest.json: {exc}")
+            else:
+                source_image = manifest.get("source_image")
+                if not isinstance(source_image, str) or not source_image.strip():
+                    errors.append("cmyk_source_manifest.json missing non-empty source_image.")
+                elif not Path(source_image).expanduser().is_file():
+                    warnings.append(
+                        f"CMYK source image path is recorded but not readable on this machine: {source_image}"
+                    )
+                generation_method = manifest.get("generation_method")
+                if generation_method != REQUIRED_CMYK_METHOD:
+                    errors.append(
+                        "cmyk_source_manifest.json generation_method must be "
+                        f"{REQUIRED_CMYK_METHOD}; script crops or cutouts are not final CMYK masters."
+                    )
+                for field in ("front_output", "reverse_output", "generation_method", "prompt_file"):
+                    value = manifest.get(field)
+                    if not isinstance(value, str) or not value.strip():
+                        errors.append(f"cmyk_source_manifest.json missing non-empty {field}.")
+                        continue
+                    if field in {"front_output", "reverse_output", "prompt_file"}:
+                        field_path = Path(value).expanduser()
+                        if not field_path.is_file():
+                            errors.append(f"cmyk_source_manifest.json {field} is not readable: {value}")
 
     for side in SIDES:
         layers[side] = {}

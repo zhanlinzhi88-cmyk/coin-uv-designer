@@ -51,6 +51,14 @@ After mockup approval, create flat production masters:
 - Reverse CMYK Color Print Layer.
 - No coin rim, blank edge, 3D thickness, shadow, lighting, or display background.
 
+Mandatory source-lock: the CMYK master must use the user-confirmed effect image as the source image. Do not create CMYK masters from prompt text alone. Before generating Stage 3 files, identify the exact source image path and record it in `production/cmyk_source_manifest.json`. If the source image is missing or not confirmed, stop.
+
+Formal CMYK masters must be generated with an AI image generation/editing tool using the confirmed mockup as the source/reference image. This is image-to-production conversion, not a new design. Preserve the approved subject, text, layout, scale, circular center, full inner print field, and visual style. The complete artwork inside the metal rim remains printable content, including colored backgrounds, text bands, rays, texture, ornaments, and UV color accents. Remove only the metal outer rim, blank coin edge, bevel, display lighting, shadows, thickness, and external background.
+
+Do not use script crop, thresholding, background removal, or manual cutouts as final CMYK masters. Local scripts may create reference crops or QA checks only. If a reference crop is created, store it outside the final production layer names and label it as a draft/reference.
+
+Save the AI prompt(s) in `production/stage3_cmyk_ai_prompt.md`. Record the source image, AI tool/method, prompt file, front output, reverse output, and canvas size in `production/cmyk_source_manifest.json`. The required manifest method is `ai_image_generation_from_confirmed_mockup`.
+
 Write the Raised Relief Strategy before creating final white channels. Specify:
 
 - Elements entering the channel.
@@ -71,6 +79,8 @@ Channels must be derived from the matching CMYK masters. They may select existin
 
 Final channels must be pure black/white binary art, manually strategy-filtered or vector-redrawn. Do not deliver raw grayscale, desaturation, threshold, edge detection, or cutout output as final channel art.
 
+Create each white channel on the exact same canvas as its CMYK master. Same side CMYK and channel must share width, height, center point, scale, rotation, text position, and artwork position. White means print white ink / raised relief; black means no channel. No gray, color, gradient, semi-transparency, shadow, metallic texture, or re-rendered composition is allowed.
+
 ## Stage 5: QA and Factory Handoff
 
 Run the UV layer QA script when local image tools are available:
@@ -90,3 +100,4 @@ Prepare bilingual factory notes with:
 - Production notes.
 - Commercial value and collectability.
 - QA result and unresolved manual risks.
+- Confirmed CMYK source image path and AI generation method from `production/cmyk_source_manifest.json`.

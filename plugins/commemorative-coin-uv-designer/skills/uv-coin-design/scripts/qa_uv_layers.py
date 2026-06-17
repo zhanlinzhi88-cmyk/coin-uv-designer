@@ -52,6 +52,7 @@ def inspect_image(path: Path) -> dict[str, Any]:
             "path": str(path),
             "size": list(image.size),
             "mode": image.mode,
+            "format": image.format,
         }
 
 
@@ -150,6 +151,10 @@ def main() -> None:
                 errors.append(f"Cannot read {layer_path}: {exc}")
                 continue
             layers[side][key] = info
+            if layer_path.suffix.lower() != ".png":
+                errors.append(f"{layer_path.name}: production layers must be PNG files.")
+            if info["size"][0] != info["size"][1]:
+                errors.append(f"{layer_path.name}: canvas must be 1:1 square, got {info['size']}.")
 
             if layer_type == "White_Raised_Relief_Channel":
                 ok, messages = is_binary_channel(layer_path)

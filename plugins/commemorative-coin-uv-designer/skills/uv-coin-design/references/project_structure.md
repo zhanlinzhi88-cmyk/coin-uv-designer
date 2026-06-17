@@ -59,6 +59,8 @@ Do not default to Gloss UV, Matte, Cutline, Registration Mark, or extra channels
 
 CMYK masters in `production/` must be AI-generated or AI-edited from the approved mockup source image by removing only the non-printing coin presentation elements. They should preserve the complete printable circular artwork inside the metal rim, not become isolated floating elements. Script crops, thresholding, background removal, and manual cutouts are reference drafts only and must not be named as final CMYK production layers. White raised relief channels must be built from the matching CMYK master canvas so same-side files have identical dimensions, center, scale, and artwork positions.
 
+Production layers should use PNG files by default. CMYK masters and matching white raised relief channels must use a 1:1 square canvas with a centered true circular print area.
+
 `cmyk_source_manifest.json` is required. It records the user-confirmed effect image source for the CMYK masters, the AI generation method, prompt file, output files, and canvas size. Do not mark production layers final if this source record is missing or if the generation method is a script crop.
 
 ## Git Policy

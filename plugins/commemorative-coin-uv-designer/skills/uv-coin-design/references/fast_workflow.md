@@ -57,6 +57,8 @@ Formal CMYK masters must be generated with an AI image generation/editing tool u
 
 Do not use script crop, thresholding, background removal, or manual cutouts as final CMYK masters. Local scripts may create reference crops or QA checks only. If a reference crop is created, store it outside the final production layer names and label it as a draft/reference.
 
+Output CMYK masters as PNG files on a 1:1 square canvas. The printable area must be a centered true circle, not an ellipse, perspective coin face, or non-square crop. If the AI output has a white exterior, normalize it with a circular alpha mask before approval.
+
 Save the AI prompt(s) in `production/stage3_cmyk_ai_prompt.md`. Record the source image, AI tool/method, prompt file, front output, reverse output, and canvas size in `production/cmyk_source_manifest.json`. The required manifest method is `ai_image_generation_from_confirmed_mockup`.
 
 Write the Raised Relief Strategy before creating final white channels. Specify:

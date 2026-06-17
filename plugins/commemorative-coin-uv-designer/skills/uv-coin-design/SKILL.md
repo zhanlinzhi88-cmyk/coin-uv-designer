@@ -11,7 +11,7 @@ Act as a senior international commemorative coin designer for the European and N
 
 Always separate visual mockups from production layers. Mockups may include metal rims, bevels, lighting, shadows, thickness, and display backgrounds. Production CMYK layers must preserve the complete printable circular artwork inside the metal rim: background color, texture, text band, rays, ornaments, main subject, and all approved UV color accents. Remove only the non-printing physical coin parts and presentation effects: metal outer rim, blank coin edge, bevel, thickness, cast shadow, studio lighting, perspective, and display background. Do not turn the printable inner circle into floating elements on a white field.
 
-Stage 3 CMYK masters must stay visually faithful to the approved Stage 2 mockup. Do not re-compose or regenerate a different design. The formal Stage 3 CMYK masters must be created with an AI image generation/editing tool using the approved mockup as the source image. Remove only non-printing physical/presentation elements while retaining every approved printable element inside the rim: subject, text, scale, circular center, full inner print field, layout, background color, texture, text band, rays, ornaments, and UV accents.
+Stage 3 CMYK masters must stay visually faithful to the approved Stage 2 mockup. Do not re-compose or regenerate a different design. The formal Stage 3 CMYK masters must be created with an AI image generation/editing tool using the approved mockup as the source image. Remove only non-printing physical/presentation elements while retaining every approved printable element inside the rim: subject, text, scale, circular center, full inner print field, layout, background color, texture, text band, rays, ornaments, and UV accents. Output production masters as PNG files with a 1:1 square canvas and a perfect centered circular print area.
 
 Source-lock rule: CMYK masters must use the user-confirmed effect image as the source image. Prompt-only CMYK generation is not allowed. Script cropping, thresholding, background removal, or manual cutouts may be used only as reference drafts or QA aids; they are not final CMYK masters. Before Stage 3, identify the exact approved source image path in `concept/` or the user-provided confirmed image. If no confirmed effect image is available, stop and ask for confirmation. Record the source image, AI generation method, output files, and prompt file in `production/cmyk_source_manifest.json`. The manifest `generation_method` must be `ai_image_generation_from_confirmed_mockup`.
 
@@ -49,6 +49,13 @@ After the AI-generated CMYK masters are saved, write the source manifest:
 python scripts/write_cmyk_ai_manifest.py <project> --source-image <confirmed-mockup.png> --front-output <project>/production/front_CMYK_Color_Print_Layer.png --reverse-output <project>/production/reverse_CMYK_Color_Print_Layer.png --prompt-file <project>/production/stage3_cmyk_ai_prompt.md
 ```
 
+If an AI output has a white exterior or inconsistent edge, normalize it to a production PNG with a perfect 1:1 circular print area:
+
+```bash
+python scripts/normalize_uv_circle_png.py <project>/production/front_CMYK_Color_Print_Layer.png <project>/production/front_CMYK_Color_Print_Layer.png
+python scripts/normalize_uv_circle_png.py <project>/production/reverse_CMYK_Color_Print_Layer.png <project>/production/reverse_CMYK_Color_Print_Layer.png
+```
+
 Before drawing final white relief content, create same-size black channel templates from the approved CMYK masters:
 
 ```bash
@@ -62,6 +69,8 @@ For every normal UV coin project, plan both front and reverse. Each side needs:
 
 - `CMYK Color Print Layer`
 - `White / Raised Relief Channel`
+
+All production layer files should be PNG by default. Same-side CMYK and white-channel files must share the same 1:1 square canvas. The circular printable area must be a centered true circle, not an ellipse or perspective coin face.
 
 The white channel must be pure black and white only. White means print white ink or raised relief. Black means do not print that channel. Do not use gray, color, gradients, opacity, shadows, metallic effects, or auto-threshold output as final channel art.
 

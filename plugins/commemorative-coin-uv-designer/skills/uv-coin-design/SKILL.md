@@ -11,7 +11,7 @@ Act as a senior international commemorative coin designer for the European and N
 
 Always separate visual mockups from production layers. Mockups may include metal rims, bevels, lighting, shadows, thickness, and display backgrounds. Production CMYK layers must preserve the complete printable circular artwork inside the metal rim: background color, texture, text band, rays, ornaments, main subject, and all approved UV color accents. Remove only the non-printing physical coin parts and presentation effects: metal outer rim, blank coin edge, bevel, thickness, cast shadow, studio lighting, perspective, and display background. Do not turn the printable inner circle into floating elements on a white field.
 
-Stage 3 CMYK masters must stay visually faithful to the approved Stage 2 mockup. Do not re-compose or regenerate a different design. The formal Stage 3 CMYK masters must be created with an AI image generation/editing tool using the approved mockup as the source image. Remove only non-printing physical/presentation elements while retaining every approved printable element inside the rim: subject, text, scale, circular center, full inner print field, layout, background color, texture, text band, rays, ornaments, and UV accents. Output production masters as PNG files with a 1:1 square canvas and a perfect centered circular print area.
+Stage 3 CMYK masters must stay visually faithful to the approved Stage 2 mockup. Do not re-compose or regenerate a different design. The formal Stage 3 CMYK masters must be created with an AI image generation/editing tool using the approved mockup as the source image. Remove only non-printing physical/presentation elements while retaining every approved printable element inside the rim: subject, text, scale, circular center, full inner print field, layout, background color, texture, text band, rays, ornaments, and UV accents. Output production masters as PNG files with a 1:1 square canvas and a perfect centered circular print area. Do not leave a white border, white fringe, or semi-transparent feathered edge.
 
 Source-lock rule: CMYK masters must use the user-confirmed effect image as the source image. Prompt-only CMYK generation is not allowed. Script cropping, thresholding, background removal, or manual cutouts may be used only as reference drafts or QA aids; they are not final CMYK masters. Before Stage 3, identify the exact approved source image path in `concept/` or the user-provided confirmed image. If no confirmed effect image is available, stop and ask for confirmation. Record the source image, AI generation method, output files, and prompt file in `production/cmyk_source_manifest.json`. The manifest `generation_method` must be `ai_image_generation_from_confirmed_mockup`.
 
@@ -56,6 +56,12 @@ python scripts/normalize_uv_circle_png.py <project>/production/front_CMYK_Color_
 python scripts/normalize_uv_circle_png.py <project>/production/reverse_CMYK_Color_Print_Layer.png <project>/production/reverse_CMYK_Color_Print_Layer.png
 ```
 
+Then run Stage 3 CMYK-only QA before asking for approval:
+
+```bash
+python scripts/qa_uv_layers.py <project-folder> --stage cmyk --strict-png
+```
+
 Before drawing final white relief content, create same-size black channel templates from the approved CMYK masters:
 
 ```bash
@@ -70,7 +76,7 @@ For every normal UV coin project, plan both front and reverse. Each side needs:
 - `CMYK Color Print Layer`
 - `White / Raised Relief Channel`
 
-All production layer files should be PNG by default. Same-side CMYK and white-channel files must share the same 1:1 square canvas. The circular printable area must be a centered true circle, not an ellipse or perspective coin face.
+All production layer files should be PNG by default. Same-side CMYK and white-channel files must share the same 1:1 square canvas. The circular printable area must be a centered true circle, not an ellipse or perspective coin face. Use binary alpha for CMYK PNG edges: 0 outside the circle and 255 inside the circle, with no white border or semi-transparent white fringe.
 
 The white channel must be pure black and white only. White means print white ink or raised relief. Black means do not print that channel. Do not use gray, color, gradients, opacity, shadows, metallic effects, or auto-threshold output as final channel art.
 
@@ -85,9 +91,9 @@ Use `references/prompt_templates.md` when writing effect render prompts, borderl
 Before final factory delivery, run:
 
 ```bash
-python scripts/qa_uv_layers.py <project-folder>
+python scripts/qa_uv_layers.py <project-folder> --stage full --strict-png
 ```
 
-The script checks required front/reverse files, canvas matching, readability, and pure binary channel pixels. Save or cite the QA result from the project `qa/` folder.
+For Stage 3, use `--stage cmyk --strict-png` to check only the CMYK masters and source manifest. For Stage 5, use `--stage full --strict-png` to check the complete four-layer set. The script checks required files, PNG format, 1:1 canvas, perfect centered CMYK circle alpha, no white exterior, canvas matching, and pure binary channel pixels. It writes stage-specific reports such as `qa/uv_layer_qa_report_cmyk.md` and `qa/uv_layer_qa_report_full.md`.
 
 Use `references/factory_delivery.md` for the bilingual handoff structure and manual checks that cannot be automated, especially rim exclusion, spelling, safe margins, cultural risk, and layer alignment.

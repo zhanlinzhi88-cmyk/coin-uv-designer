@@ -150,12 +150,16 @@ def main() -> None:
 - [ ] Front and reverse both have CMYK and white raised relief layers.
 - [ ] CMYK source manifest records AI image generation/editing from the approved Stage 2 mockup.
 - [ ] CMYK layers are not script crops, threshold output, background-removal cutouts, or prompt-only redesigns.
+- [ ] Stage 3 CMYK QA passed with `qa_uv_layers.py <project-folder> --stage cmyk --strict-png`.
+- [ ] CMYK layers are PNG files on 1:1 square canvases with centered true circular alpha.
+- [ ] CMYK layers have no white border, white exterior, white fringe, or semi-transparent feathered edge.
 - [ ] Production layers contain no coin rim, blank edge, bevel, shadow, lighting, or display background.
 - [ ] Same-side CMYK and white channel dimensions match exactly.
 - [ ] Same-side center, scale, text position, and artwork position match.
 - [ ] White channels are pure black/white only.
 - [ ] White channels are based on approved CMYK masters and add no new elements.
 - [ ] White channels exclude dense background texture, tiny dust, smoke, stars, hair, and large dark gradients.
+- [ ] Final full QA passed with `qa_uv_layers.py <project-folder> --stage full --strict-png`.
 - [ ] Required text spelling is correct and not cropped.
 - [ ] UV color risks are documented.
 - [ ] Copyright, cultural, official-symbol, and sensitive-topic risks are resolved or disclosed.

@@ -57,9 +57,17 @@ Formal CMYK masters must be generated with an AI image generation/editing tool u
 
 Do not use script crop, thresholding, background removal, or manual cutouts as final CMYK masters. Local scripts may create reference crops or QA checks only. If a reference crop is created, store it outside the final production layer names and label it as a draft/reference.
 
-Output CMYK masters as PNG files on a 1:1 square canvas. The printable area must be a centered true circle, not an ellipse, perspective coin face, or non-square crop. If the AI output has a white exterior, normalize it with a circular alpha mask before approval.
+Output CMYK masters as PNG files on a 1:1 square canvas. The printable area must be a centered true circle, not an ellipse, perspective coin face, or non-square crop. Outside the circle must be transparent with no white border, no white fringe, and no semi-transparent feathered edge. If the AI output has a white exterior, normalize it with a hard circular alpha mask before approval.
 
 Save the AI prompt(s) in `production/stage3_cmyk_ai_prompt.md`. Record the source image, AI tool/method, prompt file, front output, reverse output, and canvas size in `production/cmyk_source_manifest.json`. The required manifest method is `ai_image_generation_from_confirmed_mockup`.
+
+Run Stage 3 CMYK-only QA before asking for approval:
+
+```bash
+python scripts/qa_uv_layers.py <project-folder> --stage cmyk --strict-png
+```
+
+This writes `qa/uv_layer_qa_report_cmyk.md`.
 
 Write the Raised Relief Strategy before creating final white channels. Specify:
 
@@ -88,8 +96,10 @@ Create each white channel on the exact same canvas as its CMYK master. Same side
 Run the UV layer QA script when local image tools are available:
 
 ```bash
-python scripts/qa_uv_layers.py <project-folder>
+python scripts/qa_uv_layers.py <project-folder> --stage full --strict-png
 ```
+
+This writes `qa/uv_layer_qa_report_full.md`.
 
 Prepare bilingual factory notes with:
 

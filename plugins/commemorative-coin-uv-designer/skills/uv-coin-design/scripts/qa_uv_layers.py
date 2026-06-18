@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageDraw
 except ImportError as exc:  # pragma: no cover
     raise SystemExit(
         "Pillow is required for image QA. Install Pillow or use the Codex bundled Python runtime."
@@ -19,6 +19,7 @@ except ImportError as exc:  # pragma: no cover
 
 SIDES = ("front", "reverse")
 LAYER_TYPES = ("CMYK_Color_Print_Layer", "White_Raised_Relief_Channel")
+CMYK_ONLY_LAYER_TYPES = ("CMYK_Color_Print_Layer",)
 EXTENSIONS = (".png", ".tif", ".tiff", ".jpg", ".jpeg")
 REQUIRED_CMYK_METHOD = "ai_image_generation_from_confirmed_mockup"
 
@@ -30,6 +31,12 @@ def parse_args() -> argparse.Namespace:
         "--strict-png",
         action="store_true",
         help="Require the default PNG filenames instead of accepting TIFF/JPEG variants.",
+    )
+    parser.add_argument(
+        "--stage",
+        choices=("cmyk", "full"),
+        default="full",
+        help="Use 'cmyk' for Stage 3 CMYK-only QA, or 'full' for final four-layer QA.",
     )
     return parser.parse_args()
 
@@ -48,12 +55,69 @@ def find_layer(production_dir: Path, side: str, layer_type: str, strict_png: boo
 
 def inspect_image(path: Path) -> dict[str, Any]:
     with Image.open(path) as image:
+        rgba = image.convert("RGBA")
+        alpha_bytes = rgba.getchannel("A").tobytes()
+        alpha_values = sorted(set(alpha_bytes))
+        width, height = rgba.size
+        corner_alpha = [
+            rgba.getpixel((0, 0))[3],
+            rgba.getpixel((width - 1, 0))[3],
+            rgba.getpixel((0, height - 1))[3],
+            rgba.getpixel((width - 1, height - 1))[3],
+        ]
         return {
             "path": str(path),
             "size": list(image.size),
             "mode": image.mode,
             "format": image.format,
+            "alpha_values_count": len(alpha_values),
+            "alpha_values_preview": alpha_values[:8],
+            "corner_alpha": corner_alpha,
+            "center_alpha": rgba.getpixel((width // 2, height // 2))[3],
         }
+
+
+def expected_circle_alpha(size: tuple[int, int]) -> Image.Image:
+    width, height = size
+    mask = Image.new("L", (width, height), 0)
+    draw = ImageDraw.Draw(mask)
+    draw.ellipse((0, 0, width - 1, height - 1), fill=255)
+    return mask
+
+
+def check_cmyk_circle_alpha(path: Path) -> tuple[bool, list[str]]:
+    messages: list[str] = []
+    with Image.open(path) as image:
+        rgba = image.convert("RGBA")
+        width, height = rgba.size
+        if width != height:
+            return False, [f"Canvas must be 1:1 square, got {width}x{height}."]
+        alpha = rgba.getchannel("A")
+        alpha_bytes = alpha.tobytes()
+        alpha_values = set(alpha_bytes)
+        if alpha_values - {0, 255}:
+            messages.append("Alpha must be binary 0/255 only; semi-transparent edges can show as white fringe.")
+        expected = expected_circle_alpha((width, height))
+        mismatch = 0
+        for actual, wanted in zip(alpha_bytes, expected.tobytes()):
+            if actual != wanted:
+                mismatch += 1
+        if mismatch:
+            pct = mismatch / (width * height) * 100
+            messages.append(
+                f"Alpha mask must be a perfect centered circle; {mismatch} pixels differ ({pct:.4f}%)."
+            )
+        corners = [
+            rgba.getpixel((0, 0))[3],
+            rgba.getpixel((width - 1, 0))[3],
+            rgba.getpixel((0, height - 1))[3],
+            rgba.getpixel((width - 1, height - 1))[3],
+        ]
+        if any(value != 0 for value in corners):
+            messages.append("Corners must be transparent; white exterior/background is not allowed.")
+        if rgba.getpixel((width // 2, height // 2))[3] != 255:
+            messages.append("Center must be fully opaque.")
+    return not messages, messages
 
 
 def is_binary_channel(path: Path) -> tuple[bool, list[str]]:
@@ -137,9 +201,11 @@ def main() -> None:
                         if not field_path.is_file():
                             errors.append(f"cmyk_source_manifest.json {field} is not readable: {value}")
 
+    expected_layer_types = CMYK_ONLY_LAYER_TYPES if args.stage == "cmyk" else LAYER_TYPES
+
     for side in SIDES:
         layers[side] = {}
-        for layer_type in LAYER_TYPES:
+        for layer_type in expected_layer_types:
             layer_path = find_layer(production_dir, side, layer_type, args.strict_png)
             key = layer_type
             if layer_path is None:
@@ -155,6 +221,21 @@ def main() -> None:
                 errors.append(f"{layer_path.name}: production layers must be PNG files.")
             if info["size"][0] != info["size"][1]:
                 errors.append(f"{layer_path.name}: canvas must be 1:1 square, got {info['size']}.")
+            if layer_type == "CMYK_Color_Print_Layer" and info["alpha_values_count"] > 2:
+                errors.append(
+                    f"{layer_path.name}: CMYK PNG alpha must be hard 0/255 only; semi-transparent edges can create white fringe."
+                )
+            if layer_type == "CMYK_Color_Print_Layer" and any(value != 0 for value in info["corner_alpha"]):
+                errors.append(
+                    f"{layer_path.name}: CMYK PNG corners must be transparent; white exterior/background is not allowed."
+                )
+            if layer_type == "CMYK_Color_Print_Layer" and info["center_alpha"] != 255:
+                errors.append(f"{layer_path.name}: CMYK PNG center should be fully opaque.")
+            if layer_type == "CMYK_Color_Print_Layer":
+                ok, messages = check_cmyk_circle_alpha(layer_path)
+                info["perfect_circle_alpha"] = ok
+                if not ok:
+                    errors.extend(f"{layer_path.name}: {message}" for message in messages)
 
             if layer_type == "White_Raised_Relief_Channel":
                 ok, messages = is_binary_channel(layer_path)
@@ -180,14 +261,15 @@ def main() -> None:
 
     report = {
         "project_folder": str(project_dir),
+        "stage": args.stage,
         "checked_at": datetime.now().isoformat(timespec="seconds"),
         "passed": not errors,
         "errors": errors,
         "warnings": warnings,
         "layers": layers,
     }
-    json_path = qa_dir / "uv_layer_qa_report.json"
-    md_path = qa_dir / "uv_layer_qa_report.md"
+    json_path = qa_dir / f"uv_layer_qa_report_{args.stage}.json"
+    md_path = qa_dir / f"uv_layer_qa_report_{args.stage}.md"
     json_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     md_path.write_text(render_markdown(report), encoding="utf-8")
 
@@ -207,6 +289,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "# UV Layer QA Report",
         "",
         f"- Project folder: `{report['project_folder']}`",
+        f"- Stage: `{report['stage']}`",
         f"- Checked at: `{report['checked_at']}`",
         f"- Status: **{status}**",
         "",
@@ -227,7 +310,13 @@ def render_markdown(report: dict[str, Any]) -> str:
             continue
         for layer_name, info in side_layers.items():
             binary = info.get("binary_channel")
-            suffix = "" if binary is None else f", binary channel: {binary}"
+            circle = info.get("perfect_circle_alpha")
+            suffix_parts = []
+            if binary is not None:
+                suffix_parts.append(f"binary channel: {binary}")
+            if circle is not None:
+                suffix_parts.append(f"perfect circle alpha: {circle}")
+            suffix = "" if not suffix_parts else ", " + ", ".join(suffix_parts)
             lines.append(f"- {layer_name}: {info['size']}, mode {info['mode']}{suffix}")
     lines.append("")
     return "\n".join(lines)

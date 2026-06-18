@@ -22,6 +22,9 @@ QA 结果 / QA Result
 Before calling files final, verify:
 
 - Front and reverse both have CMYK and white raised relief layers.
+- CMYK layers are PNG files on 1:1 square canvases.
+- CMYK layers have centered true circular print areas.
+- CMYK layers have transparent pixels outside the circle; no white border, white exterior, white fringe, or semi-transparent feathered edge.
 - Production layers have no coin metal rim, blank edge, bevel, shadow, lighting, perspective, or display background.
 - Same side CMYK and white channel have identical canvas size, center, scale, and text position.
 - White channel is pure black and white; no gray, color, gradient, shadow, semi-transparent pixels, or metallic texture.

@@ -117,6 +117,7 @@ def main() -> None:
 
 - Stage 0/1 concept selection:
 - Stage 2 mockup approval:
+- Stage 2 confirmed mockup saved to `concept/stage2-confirmed-mockup.png`:
 - Stage 3 AI-generated CMYK + Raised Relief Strategy approval:
 - Stage 4 white channel approval:
 - Stage 5 final handoff:
@@ -132,6 +133,7 @@ def main() -> None:
 - Include in white / raised relief channel:
 - Exclude from white / raised relief channel:
 - Colors needing white support:
+- Confirm channel purpose: white = UV printer lays down white/raised ink; black = no white/raised ink:
 - Production notes:
 
 ## Reverse
@@ -139,6 +141,7 @@ def main() -> None:
 - Include in white / raised relief channel:
 - Exclude from white / raised relief channel:
 - Colors needing white support:
+- Confirm channel purpose: white = UV printer lays down white/raised ink; black = no white/raised ink:
 - Production notes:
 """,
         args.force,
@@ -148,14 +151,19 @@ def main() -> None:
         """# Manual UV Layer Checklist
 
 - [ ] Front and reverse both have CMYK and white raised relief layers.
-- [ ] CMYK source manifest records AI image generation/editing from the approved Stage 2 mockup.
+- [ ] Approved Stage 2 mockup is saved locally as `concept/stage2-confirmed-mockup.png`.
+- [ ] `concept/stage2_confirmed_mockup.json` records the approved mockup source.
+- [ ] Stage 3 readiness passed with `verify_stage3_ready.py <project-folder>`.
+- [ ] CMYK source manifest records AI image generation/editing from `concept/stage2-confirmed-mockup.png`.
 - [ ] CMYK layers are not script crops, threshold output, background-removal cutouts, or prompt-only redesigns.
 - [ ] Stage 3 CMYK QA passed with `qa_uv_layers.py <project-folder> --stage cmyk --strict-png`.
 - [ ] CMYK layers are PNG files on 1:1 square canvases with centered true circular alpha.
-- [ ] CMYK layers have no white border, white exterior, white fringe, or semi-transparent feathered edge.
+- [ ] CMYK artwork is full-bleed to the circular trim before geometry locking.
+- [ ] CMYK layers have no white border, white exterior, white fringe, gray halo, missing background near trim, perspective ellipse, or semi-transparent feathered edge.
 - [ ] Production layers contain no coin rim, blank edge, bevel, shadow, lighting, or display background.
 - [ ] Same-side CMYK and white channel dimensions match exactly.
 - [ ] Same-side center, scale, text position, and artwork position match.
+- [ ] White channels are raised relief / white ink construction maps, not grayscale previews.
 - [ ] White channels are pure black/white only.
 - [ ] White channels are based on approved CMYK masters and add no new elements.
 - [ ] White channels exclude dense background texture, tiny dust, smoke, stars, hair, and large dark gradients.

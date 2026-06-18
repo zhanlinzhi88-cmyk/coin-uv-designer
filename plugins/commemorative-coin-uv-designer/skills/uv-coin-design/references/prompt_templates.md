@@ -30,15 +30,16 @@ This is a visual confirmation mockup only, not a production layer.
 ## Stage 3 Borderless CMYK Master
 
 ```text
-Use the user-confirmed Stage 2 effect image as the strict source image in an AI image generation/editing tool. Generate a flat, top-down UV printer CMYK color print master for the <front/reverse> side only. Do not generate from text-only prompt.
+Use the local file concept/stage2-confirmed-mockup.png as the strict source image in an AI image generation/editing tool. Generate a flat, top-down UV printer CMYK color print master for the <front/reverse> side only. Do not generate from text-only prompt, a chat-only preview, a screenshot, or the original reference image.
 This is an image-to-production conversion, not a new design. Preserve the approved subject, text, layout, proportions, pose, ornament placement, color accents, and overall visual identity from the mockup.
-Crop/isolate the selected side from the reference and convert it into a clean flat print layer. Keep the complete printable circular area inside the metal rim filled with the approved artwork: colored background field, text band, rays, texture, ornaments, main subject, and UV color accents. Remove only non-printing presentation elements: metal outer coin rim, blank coin edge, bevel, 3D thickness, cast shadow, studio lighting, display background, perspective, registration mark, cutline, and external environment.
+Crop/isolate the selected side from the reference and convert it into a clean flat print disk. Keep the complete printable circular area inside the metal rim filled with the approved artwork: colored background field, text band, rays, texture, ornaments, main subject, and UV color accents. Remove only non-printing presentation elements: metal outer coin rim, blank coin edge, bevel, 3D thickness, cast shadow, studio lighting, display background, perspective, registration mark, cutline, and external environment.
+The output artwork must be full-bleed up to and slightly beyond the final circular trim. Do not preserve any pale rim highlight, white studio background, gray halo, blank coin edge, bevel edge, or anti-aliased white fringe from the mockup. Do not composite the print layer over a white square. If the reference coin is angled, convert it to an orthographic top-down circular print disk while preserving the approved design identity.
 Do not redesign, recompose, replace the subject, change the text, change the pose, change the rim text path, invent new ornaments, or simplify into a different style.
-Keep one side only, centered on a 1:1 square canvas, same circular artwork center, same apparent scale. The printable area must be a perfect centered circle, not an oval, perspective coin, or tilted circle. Output as PNG. The circular print area should be full-bleed color/artwork up to the trim line. Outside the circle must be transparent, not white. Do not leave a white border, white fringe, gray haze, or semi-transparent feathered edge.
+Keep one side only, centered on a 1:1 square canvas, same circular artwork center, same apparent scale. The printable area must be a perfect centered circle, not an oval, perspective coin, or tilted circle. Output as PNG. Outside the circle must be transparent, not white. Use a clean hard production edge; do not leave a white border, white fringe, gray haze, missing background near the trim, or semi-transparent feathered edge.
 Preserve exact text: <text>.
 Use production-safe contrast for UV printing on <metal base>; preserve the mockup's color hierarchy while making small text and key silhouettes slightly clearer for 40mm UV printing.
-Avoid: metal outer coin border, blank coin edge, bevel, mockup shadow, external background, floating isolated elements on white, missing inner background, missing text band, new composition, different art style, text changes, white border, white fringe, gray edge haze.
-After saving the file, save this prompt in production/stage3_cmyk_ai_prompt.md and record the confirmed source image, AI generation method, prompt file, and output file in production/cmyk_source_manifest.json.
+Avoid: metal outer coin border, blank coin edge, bevel, rim highlight, mockup shadow, external background, white square background, floating isolated elements on white, missing inner background, missing text band, new composition, different art style, text changes, white border, white fringe, gray edge haze, elliptical or perspective circle.
+After saving the file, save this prompt in production/stage3_cmyk_ai_prompt.md and record concept/stage2-confirmed-mockup.png, AI generation method, prompt file, and output file in production/cmyk_source_manifest.json.
 ```
 
 ## Stage 4 White Raised Relief Channel
@@ -49,6 +50,7 @@ Base it strictly on the approved CMYK Color Print Layer.
 Use the exact same canvas size, circle center, artwork scale, rotation, and text positions as the CMYK layer.
 White areas: <strategy elements>.
 Black areas: everything not printed in the white/raised channel.
-Do not add new elements, recompose the design, use gray, gradients, color, shadows, transparency, metallic effects, or the coin rim.
-Prioritize large readable shapes, key text, main outlines, and functional highlights.
+This is the UV printer's raised relief / white ink construction map, not a grayscale preview or black-and-white artwork.
+Do not add new elements, recompose the design, use gray, gradients, color, shadows, transparency, metallic effects, the coin rim, the circular trim edge, or background texture noise.
+Prioritize large readable shapes, key text, main outlines, functional highlights, and required color support. Keep coverage controlled for 40mm production.
 ```

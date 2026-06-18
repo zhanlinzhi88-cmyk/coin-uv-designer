@@ -57,9 +57,18 @@ cmyk_source_manifest.json
 
 Do not default to Gloss UV, Matte, Cutline, Registration Mark, or extra channels.
 
-CMYK masters in `production/` must be AI-generated or AI-edited from the approved mockup source image by removing only the non-printing coin presentation elements. They should preserve the complete printable circular artwork inside the metal rim, not become isolated floating elements. Script crops, thresholding, background removal, and manual cutouts are reference drafts only and must not be named as final CMYK production layers. White raised relief channels must be built from the matching CMYK master canvas so same-side files have identical dimensions, center, scale, and artwork positions.
+`concept/` must contain these Stage 2 approval files before Stage 3 starts:
 
-Production layers should use PNG files by default. CMYK masters and matching white raised relief channels must use a 1:1 square canvas with a centered true circular print area. CMYK PNG files must have transparent pixels outside the circle with no white border, no white exterior, no white fringe, and no semi-transparent feathered edge.
+```text
+stage2-confirmed-mockup.png
+stage2_confirmed_mockup.json
+```
+
+The confirmed mockup must be a real local image file copied from the user-approved Stage 2 result. A chat-only preview is not a file source. Do not replace it with a screenshot, original reference image, regenerated approximation, or external-service output unless the user explicitly approves that exact source.
+
+CMYK masters in `production/` must be AI-generated or AI-edited from `concept/stage2-confirmed-mockup.png` by removing only the non-printing coin presentation elements. They should preserve the complete printable circular artwork inside the metal rim, not become isolated floating elements. Stage 3 must prevent edge defects at generation time: the artwork must be full-bleed to the circular trim, with no pale rim, white background residue, gray halo, missing background, or perspective ellipse. Script crops, thresholding, background removal, and manual cutouts are reference drafts only and must not be named as final CMYK production layers. White raised relief channels must be built from the matching approved CMYK master canvas so same-side files have identical dimensions, center, scale, and artwork positions.
+
+Production layers should use PNG files by default. CMYK masters and matching white raised relief channels must use a 1:1 square canvas with a centered true circular print area. CMYK PNG files must have transparent pixels outside the circle with no white border, no white exterior, no white fringe, and no semi-transparent feathered edge. Geometry locking should use a fixed center, radius, and hard binary alpha only after the CMYK artwork is already full-bleed; it cannot make a defective inner white ring acceptable.
 
 `cmyk_source_manifest.json` is required. It records the user-confirmed effect image source for the CMYK masters, the AI generation method, prompt file, output files, and canvas size. Do not mark production layers final if this source record is missing or if the generation method is a script crop.
 

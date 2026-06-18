@@ -11,6 +11,10 @@ from pathlib import Path
 from PIL import Image
 
 
+CONFIRMED_MOCKUP = "stage2-confirmed-mockup.png"
+CONFIRMED_RECORD = "stage2_confirmed_mockup.json"
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Record the confirmed mockup source and AI method for Stage 3 CMYK masters."
@@ -34,6 +38,11 @@ def parse_args() -> argparse.Namespace:
         "--normalization-method",
         default="normalize_uv_circle_png.py hard binary alpha",
         help="Post-processing used to enforce PNG, 1:1 canvas, circular alpha, and no white border.",
+    )
+    parser.add_argument(
+        "--allow-nonstandard-source",
+        action="store_true",
+        help="Allow a source image outside concept/stage2-confirmed-mockup.png. Use only for audited legacy projects.",
     )
     return parser.parse_args()
 
@@ -80,6 +89,22 @@ def require_file(path: Path, label: str) -> None:
         raise SystemExit(f"{label} does not exist: {path}")
 
 
+def require_confirmed_mockup(project_dir: Path, source_image: Path, allow_nonstandard: bool) -> None:
+    expected = (project_dir / "concept" / CONFIRMED_MOCKUP).resolve()
+    record = project_dir / "concept" / CONFIRMED_RECORD
+    if allow_nonstandard:
+        return
+    if source_image.resolve() != expected:
+        raise SystemExit(
+            "Source image must be the local confirmed Stage 2 mockup: "
+            f"{expected}. Use confirm_stage2_mockup.py first."
+        )
+    require_file(record, "Stage 2 confirmed mockup record")
+    data = json.loads(record.read_text(encoding="utf-8"))
+    if Path(data.get("confirmed_mockup", "")).resolve() != expected:
+        raise SystemExit("Stage 2 confirmed mockup record does not match the source image.")
+
+
 def main() -> None:
     args = parse_args()
     project_dir = Path(args.project_folder).expanduser().resolve()
@@ -92,6 +117,7 @@ def main() -> None:
     prompt_file = Path(args.prompt_file).expanduser().resolve()
 
     require_file(source_image, "Source image")
+    require_confirmed_mockup(project_dir, source_image, args.allow_nonstandard_source)
     require_file(front_output, "Front CMYK output")
     require_file(reverse_output, "Reverse CMYK output")
     require_file(prompt_file, "Prompt file")

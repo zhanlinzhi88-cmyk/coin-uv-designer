@@ -120,6 +120,36 @@ def check_cmyk_circle_alpha(path: Path) -> tuple[bool, list[str]]:
     return not messages, messages
 
 
+def check_no_white_edge(path: Path) -> tuple[bool, list[str]]:
+    messages: list[str] = []
+    with Image.open(path) as image:
+        rgba = image.convert("RGBA")
+        width, height = rgba.size
+        center = ((width - 1) / 2, (height - 1) / 2)
+        radius = (min(width, height) - 1) / 2
+        band = max(6, round(width * 0.006))
+        edge_pixels = 0
+        white_pixels = 0
+        px = rgba.load()
+        for y in range(height):
+            dy = y - center[1]
+            for x in range(width):
+                dx = x - center[0]
+                distance = (dx * dx + dy * dy) ** 0.5
+                if radius - band <= distance <= radius and px[x, y][3] == 255:
+                    edge_pixels += 1
+                    red, green, blue, _alpha = px[x, y]
+                    if red >= 235 and green >= 235 and blue >= 235 and max(red, green, blue) - min(red, green, blue) <= 20:
+                        white_pixels += 1
+        if edge_pixels:
+            ratio = white_pixels / edge_pixels
+            if ratio > 0.01:
+                messages.append(
+                    f"Visible neutral white edge detected near circular trim ({ratio:.2%} of edge band)."
+                )
+    return not messages, messages
+
+
 def is_binary_channel(path: Path) -> tuple[bool, list[str]]:
     messages: list[str] = []
     with Image.open(path) as image:
@@ -149,6 +179,28 @@ def is_binary_channel(path: Path) -> tuple[bool, list[str]]:
             messages.append("Channel contains alpha values other than 0 or 255.")
 
     return not messages, messages
+
+
+def white_channel_coverage(path: Path) -> float:
+    with Image.open(path) as image:
+        rgba = image.convert("RGBA")
+        visible = np_from_bytes(rgba.getchannel("A").tobytes()) > 0
+        # White channel files should be black/white RGB, but ignore transparent
+        # pixels defensively in case a factory-specific transparent background is used.
+        red = np_from_bytes(rgba.getchannel("R").tobytes())
+        green = np_from_bytes(rgba.getchannel("G").tobytes())
+        blue = np_from_bytes(rgba.getchannel("B").tobytes())
+        white = (red == 255) & (green == 255) & (blue == 255) & visible
+        if not visible.any():
+            return 0.0
+        return float(white.sum() / visible.sum())
+
+
+def np_from_bytes(data: bytes):
+    # Local import keeps numpy optional until coverage metrics are needed.
+    import numpy as np
+
+    return np.frombuffer(data, dtype=np.uint8)
 
 
 def main() -> None:
@@ -236,12 +288,26 @@ def main() -> None:
                 info["perfect_circle_alpha"] = ok
                 if not ok:
                     errors.extend(f"{layer_path.name}: {message}" for message in messages)
+                ok, messages = check_no_white_edge(layer_path)
+                info["no_visible_white_edge"] = ok
+                if not ok:
+                    errors.extend(f"{layer_path.name}: {message}" for message in messages)
 
             if layer_type == "White_Raised_Relief_Channel":
                 ok, messages = is_binary_channel(layer_path)
                 info["binary_channel"] = ok
                 if not ok:
                     errors.extend(f"{layer_path.name}: {message}" for message in messages)
+                coverage = white_channel_coverage(layer_path)
+                info["white_coverage_ratio"] = coverage
+                if coverage < 0.02:
+                    warnings.append(
+                        f"{layer_path.name}: white coverage is very low ({coverage:.2%}); confirm strategy elements are not missing."
+                    )
+                if coverage > 0.30:
+                    warnings.append(
+                        f"{layer_path.name}: white coverage is high ({coverage:.2%}); confirm large background areas are not being raised."
+                    )
 
     for side in SIDES:
         cmyk = layers.get(side, {}).get("CMYK_Color_Print_Layer")
@@ -316,6 +382,12 @@ def render_markdown(report: dict[str, Any]) -> str:
                 suffix_parts.append(f"binary channel: {binary}")
             if circle is not None:
                 suffix_parts.append(f"perfect circle alpha: {circle}")
+            no_white_edge = info.get("no_visible_white_edge")
+            if no_white_edge is not None:
+                suffix_parts.append(f"no visible white edge: {no_white_edge}")
+            coverage = info.get("white_coverage_ratio")
+            if coverage is not None:
+                suffix_parts.append(f"white coverage: {coverage:.2%}")
             suffix = "" if not suffix_parts else ", " + ", ".join(suffix_parts)
             lines.append(f"- {layer_name}: {info['size']}, mode {info['mode']}{suffix}")
     lines.append("")

@@ -67,7 +67,45 @@ python scripts/verify_stage3_ready.py <project-folder>
 
 If the confirmed local mockup file or confirmation record is missing, stop. Do not switch to another image provider or external service to work around the missing file.
 
-Formal CMYK masters must be generated with an AI image generation/editing tool using the confirmed mockup as the source/reference image. This is image-to-production conversion, not a new design. Preserve the approved subject, text, layout, scale, circular center, full inner print field, and visual style. The complete artwork inside the metal rim remains printable content, including colored backgrounds, text bands, rays, texture, ornaments, and UV color accents. Remove only the metal outer rim, blank coin edge, bevel, display lighting, shadows, thickness, and external background.
+If the confirmed mockup shows front and reverse together, first create side-isolated reference sources:
+
+```bash
+python scripts/prepare_stage3_reference_sources.py <project-folder>
+```
+
+Use `concept/stage3-front-source-reference.png` as the image input for the front CMYK prompt and `concept/stage3-reverse-source-reference.png` as the image input for the reverse CMYK prompt. These files are derived from the confirmed mockup and are reference inputs only, not final CMYK masters. Do not rely on prompt text alone to make the model choose left or right from a paired image.
+
+Formal CMYK masters must be generated with an AI image generation/editing tool using the confirmed mockup, and the side reference source when used, as the source/reference image. This is fidelity-first image-to-production conversion, not a new design. Preserve the approved subject count, object count, poses, proportions, text, typography path, layout, scale, circular center, full inner print field, background texture, relief shading, and visual style. The complete artwork inside the metal rim remains printable content, including colored backgrounds, text bands, rays, texture, ornaments, and UV color accents. Remove only the metal outer rim, blank coin edge, bevel, display lighting, shadows, thickness, and external background. Do not improve, beautify, simplify, reinterpret, redraw, replace, rebalance, make more readable, change contrast, reduce detail, add detail, or create a new production-safe version during Stage 3.
+
+Stage 3 generated images must be captured as local files before approval. A chat-visible image is only a preview until the plugin captures the actual PNG. Unapproved generated images must stay outside the product folder. Before using built-in image generation, record the current timestamp. After generation, run:
+
+```bash
+python scripts/capture_builtin_imagegen_outputs.py <project-folder> --after <timestamp>
+```
+
+The capture script checks both `$CODEX_HOME/generated_images` and Codex session logs. If the listed files include the selected front and reverse outputs, stage them as temporary candidates:
+
+```bash
+python scripts/capture_builtin_imagegen_outputs.py <project-folder> --after <timestamp> --front-index <n> --reverse-index <m>
+```
+
+The staging command prints a `candidate_manifest.json` path and candidate image paths in the OS temp folder. Show or inspect those candidate images. Do not copy them into `production/` yet.
+
+If the user rejects the candidate pair, or if inspection finds a baked checkerboard, white square, wrong alpha, wrong composition, white edge, or other defect, delete the candidate files:
+
+```bash
+python scripts/capture_builtin_imagegen_outputs.py <project-folder> --reject-candidate <candidate_manifest.json>
+```
+
+Only after the user confirms the candidate pair, approve it into `production/`:
+
+```bash
+python scripts/capture_builtin_imagegen_outputs.py <project-folder> --approve-candidate <candidate_manifest.json>
+```
+
+Approval copies the final files into `production/front_CMYK_Color_Print_Layer.png` and `production/reverse_CMYK_Color_Print_Layer.png`, writes the capture manifest, and deletes the temporary candidate files. If the script finds no generated files or session payloads, treat that built-in generation attempt as failed and regenerate with the built-in image tool, then capture immediately. Do not ask the user to approve an unsaved preview as production, and do not switch to another image tool just to save an image.
+
+After capture, inspect the candidate PNG before approval. If the outside area is a baked checkerboard, white square, gray field, or any other opaque background, the file is not a valid transparent CMYK master. Reject and delete the candidate, then regenerate with a flat removable chroma-key exterior or real transparent exterior and capture again.
 
 Prevent edge defects during generation. Tell the AI tool to create a flat, top-down print disk with full-bleed artwork extending to and slightly beyond the final circular trim. The AI output must not contain a white/pale ring, gray haze, leftover studio background, missing background near the trim, or a visible outer halo. If the confirmed mockup is angled or perspective-rendered, convert it to an orthographic top-down circular print layer while preserving the approved layout and artwork identity.
 
@@ -77,7 +115,7 @@ Output CMYK masters as PNG files on a 1:1 square canvas. The printable area must
 
 Distinguish preview whiteness from real artwork whiteness. A transparent exterior may preview as white in some apps, but the alpha must be 0. A visible white ring inside the printable circle is actual artwork and means Stage 3 is not ready for approval.
 
-Save the AI prompt(s) in `production/stage3_cmyk_ai_prompt.md`. Record the source image, AI tool/method, prompt file, front output, reverse output, and canvas size in `production/cmyk_source_manifest.json`. The required manifest method is `ai_image_generation_from_confirmed_mockup`, and the source image should be `concept/stage2-confirmed-mockup.png`.
+Save the AI prompt(s) in `production/stage3_cmyk_ai_prompt.md`. Record the source image, side reference source paths when used, AI tool/method, prompt file, front output, reverse output, and canvas size in `production/cmyk_source_manifest.json`. The required manifest method is `ai_image_generation_from_confirmed_mockup`, and the source image should be `concept/stage2-confirmed-mockup.png`.
 
 Run Stage 3 CMYK-only QA before asking for approval:
 

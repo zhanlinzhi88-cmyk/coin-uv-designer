@@ -25,6 +25,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--reverse-output", required=True, help="AI-generated reverse CMYK layer.")
     parser.add_argument("--prompt-file", required=True, help="Prompt file used for AI CMYK generation.")
     parser.add_argument(
+        "--front-reference-source",
+        help="Optional side-isolated front reference source derived from the confirmed mockup.",
+    )
+    parser.add_argument(
+        "--reverse-reference-source",
+        help="Optional side-isolated reverse reference source derived from the confirmed mockup.",
+    )
+    parser.add_argument(
         "--generation-tool",
         default="built-in image generation/editing tool",
         help="AI image tool or provider used.",
@@ -115,12 +123,26 @@ def main() -> None:
     front_output = Path(args.front_output).expanduser().resolve()
     reverse_output = Path(args.reverse_output).expanduser().resolve()
     prompt_file = Path(args.prompt_file).expanduser().resolve()
+    front_reference_source = (
+        Path(args.front_reference_source).expanduser().resolve()
+        if args.front_reference_source
+        else None
+    )
+    reverse_reference_source = (
+        Path(args.reverse_reference_source).expanduser().resolve()
+        if args.reverse_reference_source
+        else None
+    )
 
     require_file(source_image, "Source image")
     require_confirmed_mockup(project_dir, source_image, args.allow_nonstandard_source)
     require_file(front_output, "Front CMYK output")
     require_file(reverse_output, "Reverse CMYK output")
     require_file(prompt_file, "Prompt file")
+    if front_reference_source:
+        require_file(front_reference_source, "Front side reference source")
+    if reverse_reference_source:
+        require_file(reverse_reference_source, "Reverse side reference source")
 
     front_info = validate_output(front_output, "Front CMYK output")
     reverse_info = validate_output(reverse_output, "Reverse CMYK output")
@@ -137,6 +159,12 @@ def main() -> None:
         "generation_method": "ai_image_generation_from_confirmed_mockup",
         "generation_tool": args.generation_tool,
         "prompt_file": str(prompt_file),
+        "front_reference_source": str(front_reference_source) if front_reference_source else None,
+        "reverse_reference_source": str(reverse_reference_source) if reverse_reference_source else None,
+        "reference_source_rule": (
+            "Side reference sources may be used to isolate front/reverse for AI prompting. "
+            "They must be derived from the confirmed mockup and are not final CMYK masters."
+        ),
         "confirmation_note": args.confirmation_note,
         "front_output": str(front_output),
         "reverse_output": str(reverse_output),

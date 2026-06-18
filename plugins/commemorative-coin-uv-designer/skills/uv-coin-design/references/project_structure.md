@@ -39,7 +39,7 @@ Use folders this way:
 - `reference/`: user images, theme references, element references, process references.
 - `brief/`: requirements, risk review, concept choice, revision records.
 - `concept/`: visual mockups with metal rim or display styling.
-- `production/`: flat production layers only; no coin rim, shadows, bevel, or display background.
+- `production/`: user-approved flat production layers only; no coin rim, shadows, bevel, display background, or unapproved candidates.
 - `delivery/`: bilingual factory handoff, raised relief strategy, final notes.
 - `qa/`: automated QA reports and manual acceptance records.
 
@@ -56,6 +56,8 @@ cmyk_source_manifest.json
 ```
 
 Do not default to Gloss UV, Matte, Cutline, Registration Mark, or extra channels.
+
+Do not store rejected or unapproved generated image candidates in the product folder. Built-in image generation candidates must be staged in the OS temporary candidate folder by `capture_builtin_imagegen_outputs.py`. If the user rejects a candidate, delete it with `--reject-candidate`. Only a user-approved candidate may be copied into `production/` with `--approve-candidate`.
 
 `concept/` must contain these Stage 2 approval files before Stage 3 starts:
 

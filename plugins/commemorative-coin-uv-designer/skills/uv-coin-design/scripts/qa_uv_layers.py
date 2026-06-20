@@ -22,6 +22,7 @@ LAYER_TYPES = ("CMYK_Color_Print_Layer", "White_Raised_Relief_Channel")
 CMYK_ONLY_LAYER_TYPES = ("CMYK_Color_Print_Layer",)
 EXTENSIONS = (".png", ".tif", ".tiff", ".jpg", ".jpeg")
 REQUIRED_CMYK_METHOD = "ai_image_generation_from_confirmed_mockup"
+WHITE_CHANNEL_MODES = {"flat_white_support", "raised_white_build"}
 
 
 def parse_args() -> argparse.Namespace:
@@ -51,6 +52,34 @@ def find_layer(production_dir: Path, side: str, layer_type: str, strict_png: boo
         if candidate.is_file():
             return candidate
     return None
+
+
+def read_project_settings(project_dir: Path) -> tuple[str, str, list[str]]:
+    meta_path = project_dir / "brief" / "project_meta.json"
+    if not meta_path.is_file():
+        return "unspecified", "unspecified", [
+            "Missing brief/project_meta.json; white-channel and geometry modes are unspecified."
+        ]
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return "unspecified", "unspecified", [f"Cannot read project_meta.json: {exc}"]
+    errors: list[str] = []
+    mode = meta.get("white_channel_mode")
+    if mode not in WHITE_CHANNEL_MODES:
+        errors.append(
+            "project_meta.json must declare white_channel_mode as "
+            "flat_white_support or raised_white_build."
+        )
+        mode = "unspecified"
+    geometry_mode = meta.get("geometry_mode")
+    if geometry_mode != "circular_uv":
+        errors.append(
+            "Bundled UV layer QA supports geometry_mode=circular_uv only; "
+            "non-circular work requires the factory's template and adapted QA."
+        )
+        geometry_mode = str(geometry_mode or "unspecified")
+    return str(mode), geometry_mode, errors
 
 
 def inspect_image(path: Path) -> dict[str, Any]:
@@ -184,23 +213,17 @@ def is_binary_channel(path: Path) -> tuple[bool, list[str]]:
 def white_channel_coverage(path: Path) -> float:
     with Image.open(path) as image:
         rgba = image.convert("RGBA")
-        visible = np_from_bytes(rgba.getchannel("A").tobytes()) > 0
-        # White channel files should be black/white RGB, but ignore transparent
-        # pixels defensively in case a factory-specific transparent background is used.
-        red = np_from_bytes(rgba.getchannel("R").tobytes())
-        green = np_from_bytes(rgba.getchannel("G").tobytes())
-        blue = np_from_bytes(rgba.getchannel("B").tobytes())
-        white = (red == 255) & (green == 255) & (blue == 255) & visible
-        if not visible.any():
+        visible_count = 0
+        white_count = 0
+        for red, green, blue, alpha in rgba.getdata():
+            if alpha == 0:
+                continue
+            visible_count += 1
+            if red == 255 and green == 255 and blue == 255:
+                white_count += 1
+        if visible_count == 0:
             return 0.0
-        return float(white.sum() / visible.sum())
-
-
-def np_from_bytes(data: bytes):
-    # Local import keeps numpy optional until coverage metrics are needed.
-    import numpy as np
-
-    return np.frombuffer(data, dtype=np.uint8)
+        return white_count / visible_count
 
 
 def main() -> None:
@@ -216,6 +239,8 @@ def main() -> None:
 
     if not project_dir.is_dir():
         raise SystemExit(f"Project folder does not exist: {project_dir}")
+    white_channel_mode, geometry_mode, settings_errors = read_project_settings(project_dir)
+    errors.extend(settings_errors)
     if not production_dir.is_dir():
         errors.append(f"Missing production folder: {production_dir}")
     else:
@@ -242,6 +267,12 @@ def main() -> None:
                     errors.append(
                         "cmyk_source_manifest.json generation_method must be "
                         f"{REQUIRED_CMYK_METHOD}; script crops or cutouts are not final CMYK masters."
+                    )
+                if manifest.get("geometry_mode") != geometry_mode:
+                    errors.append("cmyk_source_manifest.json geometry_mode does not match project metadata.")
+                if manifest.get("white_channel_mode") != white_channel_mode:
+                    errors.append(
+                        "cmyk_source_manifest.json white_channel_mode does not match project metadata."
                     )
                 for field in ("front_output", "reverse_output", "generation_method", "prompt_file"):
                     value = manifest.get(field)
@@ -304,9 +335,17 @@ def main() -> None:
                     warnings.append(
                         f"{layer_path.name}: white coverage is very low ({coverage:.2%}); confirm strategy elements are not missing."
                     )
-                if coverage > 0.30:
+                if white_channel_mode == "raised_white_build" and coverage > 0.30:
                     warnings.append(
-                        f"{layer_path.name}: white coverage is high ({coverage:.2%}); confirm large background areas are not being raised."
+                        f"{layer_path.name}: raised-white coverage is high ({coverage:.2%}); confirm large background areas are not being built up."
+                    )
+                elif white_channel_mode == "flat_white_support" and coverage > 0.85:
+                    warnings.append(
+                        f"{layer_path.name}: flat white-underbase coverage is very high ({coverage:.2%}); confirm a near-full flood is intentional."
+                    )
+                elif white_channel_mode == "unspecified" and coverage > 0.30:
+                    warnings.append(
+                        f"{layer_path.name}: white coverage is high ({coverage:.2%}); interpretation requires a declared white-channel mode."
                     )
 
     for side in SIDES:
@@ -328,6 +367,8 @@ def main() -> None:
     report = {
         "project_folder": str(project_dir),
         "stage": args.stage,
+        "white_channel_mode": white_channel_mode,
+        "geometry_mode": geometry_mode,
         "checked_at": datetime.now().isoformat(timespec="seconds"),
         "passed": not errors,
         "errors": errors,
@@ -356,6 +397,8 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         f"- Project folder: `{report['project_folder']}`",
         f"- Stage: `{report['stage']}`",
+        f"- White-channel mode: `{report['white_channel_mode']}`",
+        f"- Geometry mode: `{report['geometry_mode']}`",
         f"- Checked at: `{report['checked_at']}`",
         f"- Status: **{status}**",
         "",

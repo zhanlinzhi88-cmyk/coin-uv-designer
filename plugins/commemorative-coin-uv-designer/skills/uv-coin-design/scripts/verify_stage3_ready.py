@@ -12,6 +12,7 @@ from PIL import Image
 
 CONFIRMED_NAME = "stage2-confirmed-mockup.png"
 RECORD_NAME = "stage2_confirmed_mockup.json"
+WHITE_CHANNEL_MODES = {"flat_white_support", "raised_white_build"}
 
 
 def parse_args() -> argparse.Namespace:
@@ -26,8 +27,26 @@ def main() -> None:
     args = parse_args()
     project_dir = Path(args.project_folder).expanduser().resolve()
     concept_dir = project_dir / "concept"
+    meta_path = project_dir / "brief" / "project_meta.json"
     confirmed = concept_dir / CONFIRMED_NAME
     record_path = concept_dir / RECORD_NAME
+
+    if not meta_path.is_file():
+        raise SystemExit(f"Stage 3 blocked: missing project metadata: {meta_path}")
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"Stage 3 blocked: cannot read project metadata: {exc}") from exc
+    if meta.get("geometry_mode") != "circular_uv":
+        raise SystemExit(
+            "Stage 3 blocked: bundled production scripts support circular_uv only. "
+            "Use the factory's template and an adapted workflow for non-circular geometry."
+        )
+    if meta.get("white_channel_mode") not in WHITE_CHANNEL_MODES:
+        raise SystemExit(
+            "Stage 3 blocked: project_meta.json must declare flat_white_support "
+            "or raised_white_build."
+        )
 
     if not confirmed.is_file():
         raise SystemExit(

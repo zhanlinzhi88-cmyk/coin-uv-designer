@@ -15,10 +15,10 @@ PROJECT_DIRS = ("reference", "brief", "concept", "production", "delivery", "qa")
 
 def slugify(value: str) -> str:
     normalized = value.strip().lower()
-    normalized = re.sub(r"[^a-z0-9]+", "-", normalized)
+    normalized = re.sub(r"[^\w]+", "-", normalized, flags=re.UNICODE).replace("_", "-")
     normalized = re.sub(r"-{2,}", "-", normalized).strip("-")
     if not normalized:
-        raise ValueError("Project name must include at least one ASCII letter or digit.")
+        raise ValueError("Project name must include at least one letter or digit.")
     return normalized
 
 
@@ -40,15 +40,21 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--shape", default="round", help="Coin shape, for example round or shaped.")
     parser.add_argument("--market", default="Europe and North America", help="Target market.")
     parser.add_argument(
+        "--white-channel-mode",
+        choices=("flat_white_support", "raised_white_build"),
+        default="flat_white_support",
+        help="Meaning of white pixels in the compatibility-named White_Raised_Relief_Channel.",
+    )
+    parser.add_argument(
         "--force",
         action="store_true",
-        help="Allow using an existing project folder and fill missing starter files.",
+        help="Allow an existing project folder and add only missing starter files; never overwrite existing files.",
     )
     return parser.parse_args()
 
 
-def write_once(path: Path, contents: str, force: bool) -> None:
-    if path.exists() and not force:
+def write_once(path: Path, contents: str) -> None:
+    if path.exists():
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(contents, encoding="utf-8")
@@ -70,15 +76,31 @@ def main() -> None:
         (project_dir / folder).mkdir(parents=True, exist_ok=True)
 
     created_at = datetime.now().isoformat(timespec="seconds")
+    circular_shapes = {"round", "circle", "circular", "圆形", "正圆"}
+    geometry_mode = (
+        "circular_uv"
+        if args.shape.strip().lower() in circular_shapes
+        else "factory_template_required"
+    )
+    channel_label = (
+        "flat white opacity/brightness support"
+        if args.white_channel_mode == "flat_white_support"
+        else "raised or built-up white ink"
+    )
     meta = {
         "project_name": args.name,
         "project_slug": project_slug,
         "created_at": created_at,
-        "production_process": "UV CMYK color print + White / Raised Relief Channel",
+        "production_process": f"UV CMYK color print + {channel_label}",
+        "white_channel_mode": args.white_channel_mode,
         "size_mm": args.size_mm,
         "shape": args.shape,
+<<<<<<< HEAD
         "default_physical_metal_border_mm": "1 for normal 40 mm round coins unless user/factory specifies otherwise",
         "default_cmyk_inner_print_area": "38 mm centered circle for a 40 mm round coin with 1 mm physical metal border",
+=======
+        "geometry_mode": geometry_mode,
+>>>>>>> 050f76fa85d5f842d0e019682fdc47d7b698c718
         "target_market": args.market,
         "standard_layers": [
             "front_CMYK_Color_Print_Layer.png",
@@ -90,7 +112,6 @@ def main() -> None:
     write_once(
         project_dir / "brief" / "project_meta.json",
         json.dumps(meta, indent=2, ensure_ascii=False) + "\n",
-        args.force,
     )
     write_once(
         project_dir / "brief" / "brief.md",
@@ -98,13 +119,18 @@ def main() -> None:
 
 ## Brief
 
-- Production process: UV CMYK color print + White / Raised Relief Channel
+- Production process: UV CMYK color print + {channel_label}
+- White-channel mode: {args.white_channel_mode}
 - Size: {args.size_mm} mm
 - Shape: {args.shape}
-- Target market: {args.market}
+- Geometry mode: {geometry_mode}
+- Target geography: {args.market}
+- Audience / sales tier / gift use:
+- Theme and required elements:
 - Required text:
 - Candidate text from reference:
 - Metal base / plating:
+<<<<<<< HEAD
 - Physical metal border width:
 - Inner CMYK print area:
 - Printed decorative border / inner ornament notes:
@@ -112,6 +138,12 @@ def main() -> None:
 - Reference image usage:
 - User preferences:
 - Assumptions / pending confirmations:
+=======
+- Reference roles: authorized core / style / theme-mood
+- Retain / transform / exclude decisions:
+- Series or edition plan:
+- Working assumptions:
+>>>>>>> 050f76fa85d5f842d0e019682fdc47d7b698c718
 
 ## Risk Review
 
@@ -128,39 +160,40 @@ def main() -> None:
 - Stage 2 mockup approval:
 - Stage 2 border identity confirmed: physical metal border vs printed decorative border:
 - Stage 2 confirmed mockup saved to `concept/stage2-confirmed-mockup.png`:
-- Stage 3 AI-generated CMYK + Raised Relief Strategy approval:
+- Stage 3 AI-generated CMYK + white-channel strategy approval:
 - Stage 4 white channel approval:
 - Stage 5 final handoff:
 """,
-        args.force,
     )
     write_once(
-        project_dir / "delivery" / "raised_relief_strategy.md",
-        """# Raised Relief Strategy
+        project_dir / "delivery" / "white_channel_strategy.md",
+        f"""# White-Channel Strategy
+
+- Declared mode: {args.white_channel_mode}
+- Meaning of white: {channel_label}
+- Do not mix flat support and raised build without documented factory approval.
 
 ## Front
 
-- Include in white / raised relief channel:
-- Exclude from white / raised relief channel:
+- Include in white channel:
+- Exclude from white channel:
 - Colors needing white support:
-- Confirm channel purpose: white = UV printer lays down white/raised ink; black = no white/raised ink:
 - Production notes:
 
 ## Reverse
 
-- Include in white / raised relief channel:
-- Exclude from white / raised relief channel:
+- Include in white channel:
+- Exclude from white channel:
 - Colors needing white support:
-- Confirm channel purpose: white = UV printer lays down white/raised ink; black = no white/raised ink:
 - Production notes:
 """,
-        args.force,
     )
     write_once(
         project_dir / "qa" / "manual_uv_checklist.md",
-        """# Manual UV Layer Checklist
+        f"""# Manual UV Layer Checklist
 
-- [ ] Front and reverse both have CMYK and white raised relief layers.
+- [ ] Front and reverse both have CMYK and white-channel layers.
+- [ ] White-channel mode is `{args.white_channel_mode}` and the factory notes use the same meaning.
 - [ ] Approved Stage 2 mockup is saved locally as `concept/stage2-confirmed-mockup.png`.
 - [ ] `concept/stage2_confirmed_mockup.json` records the approved mockup source.
 - [ ] Stage 2 mockup clearly identifies the physical metal border and any printed decorative border.
@@ -177,7 +210,7 @@ def main() -> None:
 - [ ] Production layers do not remove intentional printed decorative borders merely because they are circular.
 - [ ] Same-side CMYK and white channel dimensions match exactly.
 - [ ] Same-side center, scale, text position, and artwork position match.
-- [ ] White channels are raised relief / white ink construction maps, not grayscale previews.
+- [ ] White channels implement only the declared project mode, not a mixed or grayscale preview.
 - [ ] White channels are pure black/white only.
 - [ ] White channels are based on approved CMYK masters and add no new elements.
 - [ ] White channels exclude dense background texture, tiny dust, smoke, stars, hair, and large dark gradients.
@@ -186,7 +219,6 @@ def main() -> None:
 - [ ] UV color risks are documented.
 - [ ] Copyright, cultural, official-symbol, and sensitive-topic risks are resolved or disclosed.
 """,
-        args.force,
     )
 
     print(f"Created UV coin project: {project_dir}")

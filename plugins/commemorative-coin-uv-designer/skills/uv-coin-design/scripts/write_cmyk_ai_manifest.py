@@ -118,6 +118,19 @@ def main() -> None:
     project_dir = Path(args.project_folder).expanduser().resolve()
     production_dir = project_dir / "production"
     production_dir.mkdir(parents=True, exist_ok=True)
+    project_meta_path = project_dir / "brief" / "project_meta.json"
+    require_file(project_meta_path, "Project metadata")
+    try:
+        project_meta = json.loads(project_meta_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"Cannot read project metadata: {exc}") from exc
+    if project_meta.get("geometry_mode") != "circular_uv":
+        raise SystemExit("CMYK manifest workflow supports geometry_mode=circular_uv only.")
+    if project_meta.get("white_channel_mode") not in {
+        "flat_white_support",
+        "raised_white_build",
+    }:
+        raise SystemExit("Project metadata has no valid white_channel_mode.")
 
     source_image = Path(args.source_image).expanduser().resolve()
     front_output = Path(args.front_output).expanduser().resolve()
@@ -157,6 +170,8 @@ def main() -> None:
         "source_image": str(source_image),
         "source_rule": "CMYK masters must be AI-generated or AI-edited from the user-confirmed effect image source.",
         "generation_method": "ai_image_generation_from_confirmed_mockup",
+        "geometry_mode": project_meta.get("geometry_mode"),
+        "white_channel_mode": project_meta.get("white_channel_mode"),
         "generation_tool": args.generation_tool,
         "prompt_file": str(prompt_file),
         "front_reference_source": str(front_reference_source) if front_reference_source else None,

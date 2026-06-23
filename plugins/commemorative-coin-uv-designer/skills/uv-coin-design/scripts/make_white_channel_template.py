@@ -11,7 +11,7 @@ from PIL import Image
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Create a pure black template for a White / Raised Relief Channel."
+        description="Create a pure black template for the project-declared white-channel mode."
     )
     parser.add_argument("cmyk_layer", help="Matching CMYK Color Print Layer image.")
     parser.add_argument("out", help="Output white channel template path.")

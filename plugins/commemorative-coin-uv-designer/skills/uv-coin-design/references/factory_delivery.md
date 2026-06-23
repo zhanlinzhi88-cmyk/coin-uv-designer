@@ -25,8 +25,10 @@ Before calling files final, verify:
 - Approved Stage 2 source exists as `concept/stage2-confirmed-mockup.png` with `concept/stage2_confirmed_mockup.json`.
 - CMYK layers are PNG files on 1:1 square canvases.
 - CMYK layers have centered true circular print areas.
-- CMYK layers have full-bleed artwork to the circular trim, transparent pixels outside the circle, and no white border, white exterior, white fringe, gray halo, missing background, perspective ellipse, or semi-transparent feathered edge.
-- Production layers have no coin metal rim, blank edge, bevel, shadow, lighting, perspective, or display background.
+- For normal 40 mm round coins, the physical metal border is approximately 1 mm and the CMYK print area is approximately 38 mm unless the project/factory specifies otherwise.
+- CMYK layers have full-bleed artwork to the inner print circle, transparent pixels outside the print circle, and no white border, white exterior, white fringe, gray halo, missing background, perspective ellipse, or semi-transparent feathered edge.
+- Production layers have no physical metal rim, blank edge, bevel, shadow, lighting, perspective, or display background.
+- Printed decorative borders, text bands, pattern bands, rays, inner frames, and texture borders inside the physical metal border are preserved in CMYK.
 - Same side CMYK and white channel have identical canvas size, center, scale, and text position.
 - White channel is a raised relief / white ink construction map: white means print that channel; black means no channel.
 - White channel is pure black and white; no gray, color, gradient, shadow, semi-transparent pixels, or metallic texture.

@@ -12,16 +12,21 @@ import argparse
 import base64
 from dataclasses import dataclass
 from datetime import datetime
+from io import BytesIO
 import json
 import os
 from pathlib import Path
 import shutil
+
+from PIL import Image, ImageDraw
 
 
 IMAGE_EXTENSIONS = {".png", ".webp", ".jpg", ".jpeg"}
 FRONT_FINAL = "front_CMYK_Color_Print_Layer.png"
 REVERSE_FINAL = "reverse_CMYK_Color_Print_Layer.png"
 CAPTURE_MANIFEST = "builtin_imagegen_capture_manifest.json"
+STAGE2_CONFIRMED = "stage2-confirmed-mockup.png"
+STAGE2_RECORD = "stage2_confirmed_mockup.json"
 
 
 @dataclass(frozen=True)
@@ -32,6 +37,7 @@ class Candidate:
     size_bytes: int
     prompt_preview: str
     payload_b64: str | None = None
+    prompt_text: str = ""
 
 
 def parse_time(value: str) -> datetime:
@@ -40,7 +46,7 @@ def parse_time(value: str) -> datetime:
         return datetime.fromisoformat(normalized)
     except ValueError as exc:
         raise argparse.ArgumentTypeError(
-            "Use ISO time, for example 2026-06-18T17:20:00."
+            "Use ISO time, for example 2026-06-22T10:00:00."
         ) from exc
 
 
@@ -80,12 +86,52 @@ def parse_args() -> argparse.Namespace:
         help="1-based index from listed results to stage as reverse candidate.",
     )
     parser.add_argument(
+        "--single-index",
+        type=int,
+        help="1-based index from listed results to stage as a single approved-image candidate.",
+    )
+    parser.add_argument(
+        "--single-output-name",
+        default="approved-image.candidate.png",
+        help="Temporary filename for --single-index candidates. The file is always written as PNG.",
+    )
+    parser.add_argument(
+        "--prompt-contains",
+        action="append",
+        default=[],
+        help="Filter listed session outputs to prompts containing this text. Repeat for multiple required terms.",
+    )
+    parser.add_argument(
+        "--source-label-contains",
+        action="append",
+        default=[],
+        help="Filter listed outputs to source labels containing this text. Useful for filesystem captures.",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        help="Maximum number of listed outputs after filtering.",
+    )
+    parser.add_argument(
         "--approve-candidate",
-        help="Candidate manifest to approve and copy into production/.",
+        help="Candidate manifest to approve. Pair candidates copy into production/; single candidates require --approve-single-to.",
+    )
+    parser.add_argument(
+        "--approve-single-to",
+        help="Approved destination path for a single candidate, such as concept/stage2-confirmed-mockup.png.",
+    )
+    parser.add_argument(
+        "--write-stage2-record",
+        action="store_true",
+        help="When approving a single candidate to concept/stage2-confirmed-mockup.png, write the Stage 2 confirmation record.",
     )
     parser.add_argument(
         "--reject-candidate",
         help="Candidate manifest to reject and delete.",
+    )
+    parser.add_argument(
+        "--make-transparency-proof",
+        help="Candidate manifest for generating checkerboard transparency proof previews.",
     )
     parser.add_argument(
         "--force",
@@ -147,6 +193,7 @@ def list_recent_images(root: Path, after_epoch: float) -> list[Candidate]:
                     modified_epoch=stat.st_mtime,
                     size_bytes=stat.st_size,
                     prompt_preview="filesystem image",
+                    prompt_text="",
                 )
             )
     matches.sort(key=lambda item: item.modified_epoch, reverse=True)
@@ -200,6 +247,7 @@ def list_session_images(root: Path, after_epoch: float) -> list[Candidate]:
                         size_bytes=size_bytes,
                         prompt_preview=" ".join(prompt.split())[:220],
                         payload_b64=raw_result,
+                        prompt_text=prompt,
                     )
                 )
     deduped: dict[str, Candidate] = {}
@@ -210,14 +258,19 @@ def list_session_images(root: Path, after_epoch: float) -> list[Candidate]:
     return ordered
 
 
-def write_candidate(candidate: Candidate, target: Path) -> None:
+def save_bytes_as_png(raw: bytes, target: Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(BytesIO(raw)) as image:
+        image.convert("RGBA").save(target, format="PNG")
+
+
+def write_candidate(candidate: Candidate, target: Path) -> None:
     if candidate.source is not None:
-        shutil.copy2(candidate.source, target)
+        save_bytes_as_png(candidate.source.read_bytes(), target)
         return
     if not candidate.payload_b64:
         raise SystemExit(f"Candidate has no readable image payload: {candidate.source_label}")
-    target.write_bytes(base64.b64decode(candidate.payload_b64))
+    save_bytes_as_png(base64.b64decode(candidate.payload_b64), target)
 
 
 def copy_file(source: Path, target: Path, force: bool) -> None:
@@ -235,10 +288,19 @@ def remove_path(path: Path) -> None:
 
 
 def cleanup_candidate_dir(manifest_path: Path, data: dict[str, object]) -> None:
-    for key in ("front_candidate", "reverse_candidate"):
+    for key in (
+        "front_candidate",
+        "reverse_candidate",
+        "single_candidate",
+        "front_transparency_proof",
+        "reverse_transparency_proof",
+        "single_transparency_proof",
+    ):
         value = data.get(key)
         if isinstance(value, str):
             remove_path(Path(value))
+    for proof in manifest_path.parent.glob("*.transparency-proof.png"):
+        remove_path(proof)
     if manifest_path.exists():
         manifest_path.unlink()
     parent = manifest_path.parent
@@ -270,8 +332,58 @@ def load_candidate_manifest(raw: str, project_dir: Path) -> tuple[Path, dict[str
     return manifest_path, data
 
 
-def approve_candidate(project_dir: Path, manifest_raw: str, force: bool) -> None:
-    manifest_path, data = load_candidate_manifest(manifest_raw, project_dir)
+def ensure_targets_available(targets: list[Path], force: bool) -> None:
+    if force:
+        return
+    existing = [str(path) for path in targets if path.exists()]
+    if existing:
+        joined = "\n".join(existing)
+        raise SystemExit(f"Approved output already exists. Use --force to overwrite:\n{joined}")
+
+
+def write_capture_manifest(project_dir: Path, data: dict[str, object]) -> Path:
+    qa_dir = project_dir / "qa"
+    qa_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = qa_dir / CAPTURE_MANIFEST
+    manifest_path.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return manifest_path
+
+
+def inspect_image(path: Path) -> dict[str, object]:
+    with Image.open(path) as image:
+        return {
+            "format": image.format,
+            "mode": image.mode,
+            "size": list(image.size),
+        }
+
+
+def write_stage2_record(project_dir: Path, target: Path, approved: dict[str, object]) -> Path:
+    expected = (project_dir / "concept" / STAGE2_CONFIRMED).resolve()
+    if target.resolve() != expected:
+        raise SystemExit(
+            "--write-stage2-record requires --approve-single-to to be "
+            f"{expected}"
+        )
+    record_path = project_dir / "concept" / STAGE2_RECORD
+    record = {
+        "confirmed_mockup": str(target),
+        "original_source": str(approved.get("single_source", "")),
+        "source_info": inspect_image(target),
+        "confirmed_info": inspect_image(target),
+        "approval_note": "User approved this built-in Stage 2 visual mockup for Stage 3 source-lock.",
+        "capture_manifest": str(project_dir / "qa" / CAPTURE_MANIFEST),
+        "created_at": datetime.now().isoformat(timespec="seconds"),
+        "stage3_gate": "Stage 3 may start only from this local confirmed mockup file.",
+    }
+    record_path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return record_path
+
+
+def approve_pair_candidate(project_dir: Path, manifest_path: Path, data: dict[str, object], force: bool) -> None:
     front_candidate = Path(str(data.get("front_candidate", ""))).resolve()
     reverse_candidate = Path(str(data.get("reverse_candidate", ""))).resolve()
     if not front_candidate.is_file() or not reverse_candidate.is_file():
@@ -280,6 +392,7 @@ def approve_candidate(project_dir: Path, manifest_raw: str, force: bool) -> None
     production_dir = project_dir / "production"
     front_target = production_dir / FRONT_FINAL
     reverse_target = production_dir / REVERSE_FINAL
+    ensure_targets_available([front_target, reverse_target], force)
     copy_file(front_candidate, front_target, force)
     copy_file(reverse_candidate, reverse_target, force)
 
@@ -295,14 +408,62 @@ def approve_candidate(project_dir: Path, manifest_raw: str, force: bool) -> None
     )
     approved.pop("front_candidate", None)
     approved.pop("reverse_candidate", None)
-    (production_dir / CAPTURE_MANIFEST).write_text(
-        json.dumps(approved, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    capture_manifest = write_capture_manifest(project_dir, approved)
     cleanup_candidate_dir(manifest_path, data)
     print(f"Approved front CMYK: {front_target}")
     print(f"Approved reverse CMYK: {reverse_target}")
-    print(f"Approved capture manifest: {production_dir / CAPTURE_MANIFEST}")
+    print(f"Approved capture manifest: {capture_manifest}")
+
+
+def approve_single_candidate(
+    project_dir: Path,
+    manifest_path: Path,
+    data: dict[str, object],
+    approve_single_to: str | None,
+    write_stage2: bool,
+    force: bool,
+) -> None:
+    if not approve_single_to:
+        raise SystemExit("Single candidates require --approve-single-to <approved-output-path>.")
+    single_candidate = Path(str(data.get("single_candidate", ""))).resolve()
+    if not single_candidate.is_file():
+        raise SystemExit("Single candidate image is missing; cannot approve.")
+
+    target = Path(approve_single_to).expanduser().resolve()
+    ensure_targets_available([target], force)
+    copy_file(single_candidate, target, force)
+
+    approved = dict(data)
+    approved.update(
+        {
+            "status": "approved",
+            "approved_at": datetime.now().isoformat(timespec="seconds"),
+            "single_output": str(target),
+            "candidate_cleanup": "candidate image deleted after approval",
+        }
+    )
+    approved.pop("single_candidate", None)
+    capture_manifest = write_capture_manifest(project_dir, approved)
+    if write_stage2:
+        record_path = write_stage2_record(project_dir, target, approved)
+        print(f"Stage 2 confirmation record: {record_path}")
+    cleanup_candidate_dir(manifest_path, data)
+    print(f"Approved single image: {target}")
+    print(f"Approved capture manifest: {capture_manifest}")
+
+
+def approve_candidate(
+    project_dir: Path,
+    manifest_raw: str,
+    force: bool,
+    approve_single_to: str | None,
+    write_stage2: bool,
+) -> None:
+    manifest_path, data = load_candidate_manifest(manifest_raw, project_dir)
+    if data.get("candidate_type") == "single" or "single_candidate" in data:
+        approve_single_candidate(project_dir, manifest_path, data, approve_single_to, write_stage2, force)
+    else:
+        approve_pair_candidate(project_dir, manifest_path, data, force)
 
 
 def reject_candidate(project_dir: Path, manifest_raw: str) -> None:
@@ -311,16 +472,112 @@ def reject_candidate(project_dir: Path, manifest_raw: str) -> None:
     print("Rejected candidate images deleted.")
 
 
+def create_transparency_proof(source: Path) -> tuple[Path, dict[str, object]]:
+    proof = source.with_name(source.name.replace(".candidate.png", ".transparency-proof.png"))
+    if proof == source:
+        proof = source.with_suffix(".transparency-proof.png")
+    with Image.open(source) as image:
+        rgba = image.convert("RGBA")
+        width, height = rgba.size
+        tile = max(min(width, height) // 24, 24)
+        background = Image.new("RGBA", (width, height), (255, 255, 255, 255))
+        draw = ImageDraw.Draw(background)
+        colors = ((255, 0, 255, 255), (0, 255, 255, 255))
+        for y in range(0, height, tile):
+            for x in range(0, width, tile):
+                draw.rectangle(
+                    (x, y, x + tile - 1, y + tile - 1),
+                    fill=colors[((x // tile) + (y // tile)) % 2],
+                )
+        background.alpha_composite(rgba)
+        background.convert("RGB").save(proof, format="PNG")
+        alpha = rgba.getchannel("A")
+        corners = [
+            rgba.getpixel((0, 0))[3],
+            rgba.getpixel((width - 1, 0))[3],
+            rgba.getpixel((0, height - 1))[3],
+            rgba.getpixel((width - 1, height - 1))[3],
+        ]
+        info = {
+            "size": [width, height],
+            "alpha_extrema": list(alpha.getextrema()),
+            "corner_alpha": corners,
+            "is_square": width == height,
+            "transparent_corners": all(value == 0 for value in corners),
+        }
+    return proof, info
+
+
+def make_transparency_proofs(project_dir: Path, manifest_raw: str) -> None:
+    manifest_path, data = load_candidate_manifest(manifest_raw, project_dir)
+    proof_map = {
+        "front_candidate": "front_transparency_proof",
+        "reverse_candidate": "reverse_transparency_proof",
+        "single_candidate": "single_transparency_proof",
+    }
+    updated = dict(data)
+    made_any = False
+    for source_key, proof_key in proof_map.items():
+        value = data.get(source_key)
+        if not isinstance(value, str):
+            continue
+        source = Path(value).resolve()
+        if not source.is_file():
+            raise SystemExit(f"Candidate image is missing: {source}")
+        proof, info = create_transparency_proof(source)
+        updated[proof_key] = str(proof)
+        updated[f"{proof_key}_alpha_report"] = info
+        made_any = True
+        print(f"{proof_key}: {proof}")
+        print(f"  alpha extrema: {info['alpha_extrema']}")
+        print(f"  corner alpha: {info['corner_alpha']}")
+        print(f"  transparent corners: {info['transparent_corners']}")
+    if not made_any:
+        raise SystemExit("No candidate image paths found in manifest.")
+    manifest_path.write_text(
+        json.dumps(updated, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Updated candidate manifest: {manifest_path}")
+
+
+def normalized_filters(values: list[str]) -> list[str]:
+    return [value.strip().casefold() for value in values if value.strip()]
+
+
+def filter_matches(args: argparse.Namespace, matches: list[Candidate]) -> list[Candidate]:
+    prompt_filters = normalized_filters(args.prompt_contains)
+    source_filters = normalized_filters(args.source_label_contains)
+    if not prompt_filters and not source_filters:
+        return matches
+
+    filtered: list[Candidate] = []
+    for item in matches:
+        prompt_text = (item.prompt_text or item.prompt_preview).casefold()
+        source_label = item.source_label.casefold()
+        if prompt_filters and not all(value in prompt_text for value in prompt_filters):
+            continue
+        if source_filters and not all(value in source_label for value in source_filters):
+            continue
+        filtered.append(item)
+    return filtered
+
+
 def list_outputs(args: argparse.Namespace, after_epoch: float) -> list[Candidate]:
     root = generated_root(args.generated_root)
     session_root = sessions_root(args.sessions_root)
     matches = list_recent_images(root, after_epoch)
     matches.extend(list_session_images(session_root, after_epoch))
     matches.sort(key=lambda item: item.modified_epoch, reverse=True)
+    matches = filter_matches(args, matches)
+    if args.limit is not None:
+        if args.limit < 1:
+            raise SystemExit("--limit must be greater than 0.")
+        matches = matches[: args.limit]
 
     if not matches:
         raise SystemExit(
-            "No built-in image generation files or session payloads were found after the requested time. "
+            "No matching built-in image generation files or session payloads were found after the requested time. "
             "Regenerate with the built-in image tool and capture immediately after generation."
         )
 
@@ -334,7 +591,47 @@ def list_outputs(args: argparse.Namespace, after_epoch: float) -> list[Candidate
     return matches
 
 
+def candidate_filename(raw: str) -> str:
+    filename = Path(raw).name or "approved-image.candidate.png"
+    if Path(filename).suffix.lower() != ".png":
+        filename = f"{Path(filename).stem}.png"
+    return filename
+
+
 def stage_candidates(args: argparse.Namespace, project_dir: Path, matches: list[Candidate]) -> None:
+    if args.single_index is not None:
+        if args.front_index is not None or args.reverse_index is not None:
+            raise SystemExit("Use either --single-index or the front/reverse pair indexes, not both.")
+        if args.single_index < 1 or args.single_index > len(matches):
+            raise SystemExit("--single-index is outside the listed results.")
+        single_source = matches[args.single_index - 1]
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        staging_dir = candidate_root(args.candidate_root) / "uv-coin-candidates" / project_dir.name / stamp
+        single_candidate = staging_dir / candidate_filename(args.single_output_name)
+        write_candidate(single_source, single_candidate)
+        manifest = {
+            "status": "candidate",
+            "candidate_type": "single",
+            "capture_method": "built_in_image_generation_candidate",
+            "project_folder": str(project_dir),
+            "single_source": single_source.source_label,
+            "single_prompt_preview": single_source.prompt_preview,
+            "single_candidate": str(single_candidate),
+            "created_at": datetime.now().isoformat(timespec="seconds"),
+            "approval_rule": (
+                "Candidate image is outside the product folder. If rejected, delete it. "
+                "Only an approved candidate may be copied into the product folder."
+            ),
+        }
+        manifest_path = staging_dir / "candidate_manifest.json"
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        print(f"Staged single candidate: {single_candidate}")
+        print(f"Candidate manifest: {manifest_path}")
+        return
+
     if args.front_index is None and args.reverse_index is None:
         return
     if args.front_index is None or args.reverse_index is None:
@@ -356,9 +653,12 @@ def stage_candidates(args: argparse.Namespace, project_dir: Path, matches: list[
     manifest = {
         "status": "candidate",
         "capture_method": "built_in_image_generation_candidate",
+        "candidate_type": "front_reverse_pair",
         "project_folder": str(project_dir),
         "front_source": front_source.source_label,
         "reverse_source": reverse_source.source_label,
+        "front_prompt_preview": front_source.prompt_preview,
+        "reverse_prompt_preview": reverse_source.prompt_preview,
         "front_candidate": str(front_candidate),
         "reverse_candidate": str(reverse_candidate),
         "created_at": datetime.now().isoformat(timespec="seconds"),
@@ -381,13 +681,26 @@ def main() -> None:
     args = parse_args()
     project_dir = Path(args.project_folder).expanduser().resolve()
 
-    if args.approve_candidate and args.reject_candidate:
-        raise SystemExit("Use either --approve-candidate or --reject-candidate, not both.")
+    actions = [args.approve_candidate, args.reject_candidate, args.make_transparency_proof]
+    if sum(1 for action in actions if action) > 1:
+        raise SystemExit(
+            "Use only one candidate action at a time: --approve-candidate, "
+            "--reject-candidate, or --make-transparency-proof."
+        )
     if args.approve_candidate:
-        approve_candidate(project_dir, args.approve_candidate, args.force)
+        approve_candidate(
+            project_dir,
+            args.approve_candidate,
+            args.force,
+            args.approve_single_to,
+            args.write_stage2_record,
+        )
         return
     if args.reject_candidate:
         reject_candidate(project_dir, args.reject_candidate)
+        return
+    if args.make_transparency_proof:
+        make_transparency_proofs(project_dir, args.make_transparency_proof)
         return
     if args.after is None:
         raise SystemExit("--after is required when listing or staging generated outputs.")

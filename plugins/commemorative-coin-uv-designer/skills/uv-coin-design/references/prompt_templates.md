@@ -2,6 +2,50 @@
 
 Adapt these prompts to the current theme, size, metal base, and market. Preserve exact user-required text.
 
+## Stage 0 Material Reading Report
+
+```text
+Read the provided commemorative coin source material before proposing any design.
+
+Project basics:
+Production process: <UV print / metal base / plating / finish / raised white ink if known>.
+Coin size and shape: <size and shape>.
+Target market: <Europe/North America/premium collectors/gift market/tourist/event/brand>.
+Required text: <exact text, dates, motto, edition text, language if user provided; otherwise "not provided">.
+User preferences or must-avoid elements: <preferences>.
+
+Classify the source material usage:
+- Core element, style reference, composition reference, obverse reference, reverse reference, or process reference.
+- A source can have multiple roles; state the primary role and any secondary roles.
+
+Evidence discipline:
+- Separate user-provided facts, visible source observations, design inferences, safe assumptions, and open questions.
+- Do not present inferred theme, market, denomination, event, official affiliation, exact scripture, or required text as fact.
+- Text visible in a reference image is candidate text until the user confirms exact required wording.
+- If exact required text is missing, mark it as not provided and propose optional text candidates separately; missing text does not block concept proposals unless the user says text is mandatory.
+- If metal base, plating, finish, or market is not provided, label the recommendation as an assumption or suggestion, not a requirement.
+- Risk means "needs design handling or disclosure"; pair each risk with a mitigation or a user-confirmation note.
+
+Extract:
+- Theme and commemorative subject.
+- Core visual elements, supporting elements, symbols, ornaments, text candidates, and motifs.
+- Visual era, engraving/rendering style, lighting mood, palette, composition language, ornament style, and collector-market feeling.
+- Obverse opportunities and reverse opportunities.
+- Detail hierarchy and viewing readability for the target size, especially 40 mm. Assume modern UV can reproduce fine CMYK image detail; judge hierarchy, contrast, and later white/raised-channel selectivity rather than rejecting detail by default.
+- UV color feasibility on the chosen metal base.
+- Copyright, portrait, brand, official emblem, religious, political, military, and cultural risks.
+
+Output a Material Reading Report with:
+1. Evidence split.
+2. Project identification.
+3. Source material interpretation.
+4. Visual style reading.
+5. Coin-design feasibility.
+6. Design direction basis.
+
+Do not generate images. Do not propose final CMYK layers. Do not design the white/raised relief channel. Do not treat the reference image as a final production source.
+```
+
 ## Stage 1 Concept Proposal
 
 ```text
@@ -10,9 +54,12 @@ Target market: <Europe/North America/premium collectors/gift market>.
 Coin size and shape: <size and shape>.
 Production: UV CMYK color print plus white raised relief/white ink support.
 Reference usage: <core element/style/mood/process>.
-Required text: <exact text>.
+Required text: <exact text if user provided; otherwise "not provided" and keep any source text as candidate text only>.
+Material Reading Report: <paste or summarize the Stage 0 report>.
 
-For each concept include English name, Chinese name, market positioning, obverse design, reverse design, UV color risk, white raised relief strategy direction, and commercial selling points.
+Use the Material Reading Report as the source of truth while preserving its labels for facts, observations, inferences, assumptions, and open questions. For each concept include English name, Chinese name, design style, market positioning, obverse design, reverse design, UV color realization, color feasibility on metal, commercial selling points, and risk reminder with mitigation when relevant.
+End with a recommended concept and why it best fits the material, target market, and production constraints. If the recommendation depends on an assumption, name that assumption.
+At concept stage, do not solve detailed CMYK, white channel, relief, crop, alignment, or factory implementation. Consider UV color feasibility only.
 Do not generate images.
 ```
 
@@ -22,23 +69,40 @@ Do not generate images.
 Create a premium visual mockup for a UV printed commemorative coin, front and reverse sides.
 Theme: <selected concept>.
 Market style: European and North American collector market, realistic mint presentation.
-Show metal rim, bevel, subtle thickness, controlled studio lighting, and collectible display quality.
+Finished coin size: <size, for example 40mm> <shape, for example round>.
+Physical metal border: approximately <metal border width, default 1mm for a 40mm round coin> around the outer edge. This is a physical coin structure only: metal rim, coin edge, bevel, thickness, and raised physical border.
+Inner CMYK print area: approximately <inner print diameter, default 38mm for a 40mm round coin with 1mm border>. This is where the color artwork is printed.
+Clearly distinguish the physical metal border from printed decorative borders.
+Printed decorative borders inside the metal border are part of the artwork: ornamental rings, text bands, pattern bands, rays, inner frames, texture borders, and circular motifs. Design them as printed content that must remain in the later CMYK print layer.
+Show the physical metal rim, bevel, subtle thickness, controlled studio lighting, and collectible display quality only as mockup presentation.
 Keep all required text spelled exactly: <text>.
 This is a visual confirmation mockup only, not a production layer.
 ```
 
-## Stage 3 Borderless CMYK Master
+## Stage 3 Inner CMYK Print Layer
 
 ```text
 Use the local file concept/stage2-confirmed-mockup.png as the strict source image in an AI image generation/editing tool. Use only the <front/reverse> coin face. Do not generate from text-only prompt, a chat-only preview, a screenshot, or the original reference image.
 If the confirmed mockup is a paired front/reverse image, first use concept/stage3-<front-or-reverse>-source-reference.png, derived from that confirmed mockup, as the visible reference for this side. Do not rely on text alone to choose left or right from a paired image.
+
+Hard production requirements:
+1. Size: the finished coin is <size, for example 40mm> <shape, for example round>. The physical metal border is approximately <metal border width, default 1mm> around the outer edge and is not part of the CMYK print layer. The CMYK artwork is the centered inner print circle, approximately <inner print diameter, default 38mm for a 40mm coin>.
+2. Shape: the output must be a perfect true circle, front-facing orthographic, not an oval, not perspective, and not a 3D coin render.
+3. Boundary: remove only the physical metal structure: outer metal rim, coin edge, bevel, thickness, raised metal border, physical bead rim, presentation shadows, studio lighting, and display background. Keep only the CMYK print artwork inside the physical metal border.
+4. Fidelity: highly preserve the approved effect mockup composition, subject placement, proportions, text, color style, texture, inner lighting, and visual hierarchy. Do not redesign, simplify, beautify, add elements, remove elements, change text, or reinterpret the design.
+5. Output: PNG. Outside the circular CMYK print artwork must be real transparent alpha. No white background, black background, checkerboard drawn into the image, crop guide, safe-area line, trim line, halo, or white fringe.
+
+Important border distinction:
+Remove the physical metal border only. Do NOT remove printed decorative elements inside the metal border.
+If the approved effect mockup contains an ornamental ring, printed decorative border, pattern band, text band, inner frame, rays, texture border, or circular motif inside the physical metal border, preserve it in the CMYK print layer.
+
 This is a fidelity-first image-to-production conversion, not a redesign. High reference fidelity is the primary objective. Preserve the exact approved composition from the side reference: subject count, object count, poses, proportions, placement, text, typography path, inner rings, background texture, relief shading inside the artwork, color hierarchy, and all approved UV color accents.
 The prompt text describes what must be preserved; it is not permission to redesign those elements. Do not improve, beautify, simplify, reinterpret, redraw, replace, rebalance, make more readable, change contrast, reduce detail, add detail, or create a new production-safe version. If readability or density is a problem, stop and return to Stage 2 instead of changing the design in Stage 3.
-Remove only non-printing presentation elements: metal outer coin rim, blank coin edge, bevel, 3D thickness, cast shadow outside the coin, studio lighting glare, display background, perspective, registration mark, cutline, and external environment. Preserve all printable artwork inside the metal rim, including background field, text band, rays, texture, ornaments, subject, and UV accents.
-Convert the selected side into a clean flat print disk. The output artwork must be full-bleed up to and slightly beyond the final circular trim. Do not preserve any pale rim highlight, white studio background, gray halo, blank coin edge, bevel edge, or anti-aliased white fringe from the mockup. Do not composite the print layer over a white square. If the source coin is angled, correct only the viewpoint to an orthographic top-down circle while preserving the approved design identity.
-Keep one side only, centered on a 1:1 square canvas, same circular artwork center, same apparent scale. The printable area must be a perfect centered circle, not an oval, perspective coin, or tilted circle. Output as PNG. Outside the circle must be real transparent alpha if supported; if true alpha is not supported, use one perfectly flat solid #ff00ff chroma-key outside the circle only. Never draw a checkerboard transparency preview, white square, gray field, studio background, or textured background outside the circle. Use a clean hard production edge; do not leave a white border, white fringe, gray haze, missing background near the trim, or semi-transparent feathered edge.
+Remove only non-printing presentation elements: physical metal outer coin rim, blank coin edge, bevel, 3D thickness, cast shadow outside the coin, studio lighting glare, display background, perspective, registration mark, cutline, and external environment. Preserve all printable artwork inside the physical metal border, including background field, printed decorative border, text band, rays, texture, ornaments, subject, and UV accents.
+Convert the selected side into a clean flat inner CMYK print disk. The output artwork must be full-bleed up to the final circular print edge. Do not preserve any pale physical rim highlight, white studio background, gray halo, blank coin edge, bevel edge, or anti-aliased white fringe from the mockup. Do not composite the print layer over a white square. If the source coin is angled, correct only the viewpoint to an orthographic top-down circle while preserving the approved design identity.
+Keep one side only, centered on a 1:1 square canvas, same circular artwork center, same apparent scale. The printable area must be a perfect centered circle, not an oval, perspective coin, or tilted circle. For a 40mm coin with a 1mm metal border, use a 40mm canvas with a centered 38mm visible CMYK print circle unless the factory asks for a 38mm-only canvas. Output as PNG. Outside the print circle must be real transparent alpha. Never draw a checkerboard transparency preview, chroma-key field, white square, gray field, studio background, or textured background outside the circle. Use a clean hard production edge; do not leave a white border, white fringe, gray haze, missing background near the print edge, or semi-transparent feathered edge.
 Preserve exact text: <text>.
-Avoid: new composition, different art style, text changes, missing text, changed poses, changed object count, simplified figures, new ornaments, model-invented corrections, metal outer coin border, blank coin edge, bevel, rim highlight, mockup shadow outside the coin, external background, white square background, floating isolated elements on white, missing inner background, missing text band, white border, white fringe, gray edge haze, elliptical or perspective circle.
+Avoid: new composition, different art style, text changes, missing text, changed poses, changed object count, simplified figures, new ornaments, model-invented corrections, physical metal outer coin border, blank coin edge, bevel, rim highlight, mockup shadow outside the coin, external background, white square background, floating isolated elements on white, missing inner background, missing printed decorative border, missing text band, white border, white fringe, gray edge haze, elliptical or perspective circle.
 After saving the file, save this prompt in production/stage3_cmyk_ai_prompt.md and record concept/stage2-confirmed-mockup.png, side reference source when used, AI generation method, prompt file, and output file in production/cmyk_source_manifest.json.
 ```
 
@@ -51,6 +115,6 @@ Use the exact same canvas size, circle center, artwork scale, rotation, and text
 White areas: <strategy elements>.
 Black areas: everything not printed in the white/raised channel.
 This is the UV printer's raised relief / white ink construction map, not a grayscale preview or black-and-white artwork.
-Do not add new elements, recompose the design, use gray, gradients, color, shadows, transparency, metallic effects, the coin rim, the circular trim edge, or background texture noise.
+Do not add new elements, recompose the design, use gray, gradients, color, shadows, transparency, metallic effects, the physical coin rim, the CMYK print edge, or background texture noise. A printed decorative border may be selected only if the approved Raised Relief Strategy explicitly names it.
 Prioritize large readable shapes, key text, main outlines, functional highlights, and required color support. Keep coverage controlled for 40mm production.
 ```

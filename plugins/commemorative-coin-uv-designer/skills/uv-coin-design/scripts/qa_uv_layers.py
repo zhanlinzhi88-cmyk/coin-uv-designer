@@ -145,7 +145,7 @@ def check_no_white_edge(path: Path) -> tuple[bool, list[str]]:
             ratio = white_pixels / edge_pixels
             if ratio > 0.01:
                 messages.append(
-                    f"Visible neutral white edge detected near circular trim ({ratio:.2%} of edge band)."
+                    f"Visible neutral white edge detected near the CMYK print edge ({ratio:.2%} of edge band)."
                 )
     return not messages, messages
 
@@ -319,7 +319,9 @@ def main() -> None:
 
     warnings.extend(
         [
-            "Manual check still required: no coin rim, bevel, shadow, lighting, or display background.",
+            "Manual check still required: no physical metal rim, blank coin edge, bevel, shadow, lighting, or display background.",
+            "Manual check still required: printed decorative borders, text bands, pattern bands, rays, inner frames, and texture borders inside the physical metal border are preserved in CMYK.",
+            "Manual check still required: for normal 40 mm round coins, CMYK print artwork follows the approved border rule, typically a centered 38 mm print circle inside the 1 mm physical metal border unless the project/factory specifies otherwise.",
             "Manual check still required: CMYK and white channel centers, artwork scale, and text positions align.",
             "Manual check still required: spelling, safe margins, copyright/IP, and cultural risks.",
         ]

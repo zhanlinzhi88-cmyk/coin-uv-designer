@@ -71,6 +71,7 @@ The CMYK generation prompt must explicitly state:
 - PNG with transparent exterior.
 - Include only the printable artwork that belongs inside the coin's physical metal border.
 - Do not include the physical metal border itself: no metal rim, coin blank edge, thick outer metal ring, raised rim, bevel, thickness, shadow, lighting, display background, crop guide, trim line, watermark, halo, or white fringe.
+- Do not create an accidental dark rim, pale rim, shadow rim, or outline that reads as a physical coin edge.
 - Preserve flat printed decorative content inside the omitted metal border, including decorative lines, text rings, pattern rings, star rings, bead rings, ornamental rings, laurel/wheat ornaments, orbit lines, rays, frames, textures, and approved UV accents.
 - State that those decorative elements are flat CMYK print artwork, not metal border, raised rim, bevel, coin edge, or 3D frame.
 - High fidelity to the approved design plan and authorized reference roles; no redesign, simplification, extra elements, or text changes during generation.
@@ -80,6 +81,8 @@ Generate Stage 2 as flat top-down print disks, not cropped display coins. Requir
 Apply deterministic circle geometry only as a production lock after the AI result is already full-bleed: crop to the real artwork edge, use a square canvas, fixed center, radial circle normalization, full-canvas circular alpha, and hard binary alpha. Prefer radial circle normalization over color edge filling so the AI artwork contour is remapped into a true production circle instead of inventing a new outer ring. It is not a substitute for regenerating artwork that contains a real white/pale ring, physical rim, missing print field, or background residue.
 
 Treat edge defects as artwork defects, not viewer defects. Transparent pixels may look white, black, or checkerboard in some viewing apps; that is acceptable only when alpha is 0. A visible white ring, pale fringe, black rim, dark stroke, halo, green/magenta chroma-key fringe, physical rim remnant, or accidental circular trim stroke is not acceptable. Intentional flat printed decorative borders inside the metal border are acceptable and must remain.
+
+When diagnosing edge problems, inspect pixels before changing prompts or artwork. Separate four cases: viewer background behind transparent pixels, hidden RGB exposed by hard alpha, a real design-colored outer print area, and an AI source disk that is not round enough for production. If radial normalization creates visible design distortion, compare it with the source and regenerate the CMYK artwork when the tradeoff is unacceptable; do not keep stacking local fixes that invent or warp the outer rim.
 
 ## Source and Candidate Handling
 
@@ -113,12 +116,14 @@ Then run CMYK-only QA:
 python scripts/qa_uv_layers.py <project-folder> --stage cmyk --strict-png
 ```
 
-Before drawing final white relief content, create same-size black channel templates from the approved CMYK masters:
+Before drawing final white relief content, create same-size binary white/relief channel drafts from the approved CMYK masters:
 
 ```bash
-python scripts/make_white_channel_template.py <project>/production/front_CMYK_Color_Print_Layer.png <project>/production/front_White_Raised_Relief_Channel.png
-python scripts/make_white_channel_template.py <project>/production/reverse_CMYK_Color_Print_Layer.png <project>/production/reverse_White_Raised_Relief_Channel.png
+python scripts/generate_white_relief_channel.py <project>/production/front_CMYK_Color_Print_Layer.png <project>/production/front_White_Raised_Relief_Channel.png --white-channel-mode flat_white_support
+python scripts/generate_white_relief_channel.py <project>/production/reverse_CMYK_Color_Print_Layer.png <project>/production/reverse_White_Raised_Relief_Channel.png --white-channel-mode flat_white_support
 ```
+
+Use `raised_white_build` only when the project metadata declares raised/built-up ink. Use `make_white_channel_template.py` only for blank manual drafting.
 
 ## Production Rules
 
@@ -132,6 +137,8 @@ All production layer files should be PNG by default. Same-side CMYK and white-ch
 The white channel must start from the corresponding CMYK master canvas. Never create a different-size channel or a new composition. Use the same width, height, circle center, artwork scale, and text positions. The channel may select only existing CMYK elements according to the approved strategy and must be pure black and white only.
 
 Automatic thresholding, luma/chroma masks, edge detection, and region filters may create a draft only. A final white channel must pass design review. If the CMYK master has a white edge, wrong circle, chroma-key residue, physical rim, or missing print field, stop and remake Stage 2; never build the white channel from a defective CMYK master.
+
+For the first white-channel draft, use `scripts/generate_white_relief_channel.py` from the matching approved CMYK layer. It selects bright gold/highlight artwork for text, numerals, symbols, major rays, stars, and ornament lines, then outputs pure black/white PNG. Manually remove accidental background dust, dense texture, or unintended rim selections before final approval.
 
 Read `references/uv_color_risk_table.md` before judging dark gradients, saturated blue/green/red/purple, night skies, gemstones, moon phases, fur, feathers, smoke, star fields, and glow effects.
 

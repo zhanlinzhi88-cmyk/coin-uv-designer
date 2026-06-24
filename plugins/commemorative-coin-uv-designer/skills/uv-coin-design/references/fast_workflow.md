@@ -62,6 +62,13 @@ Do not include physical metal border width, 1 mm reserve, 38 mm print diameter, 
 
 If the AI output uses a flat color background for later removal, remove that background locally and verify that no chroma-key/color-field residue remains at the edge. Geometry locking may enforce exact square crop, radial circle normalization, center, and hard alpha only after the artwork is already full-bleed to the printed artwork edge.
 
+If a dark or pale rim appears after normalization, diagnose before changing the artwork:
+
+- Check alpha first. Transparent exterior can preview as black, white, or checkerboard without being print content.
+- If edge pixels are opaque and dark because hidden RGB was exposed, rerun normalization with `--edge-fit-mode radial-warp`; do not approve raw hard-alpha filling.
+- If radial-warp makes the design visibly distorted, compare against the source candidate. Prefer the least disruptive full radial normalization that keeps the result acceptable; do not make outer-band correction the default if it introduces local warping.
+- If neither normalization mode is visually acceptable, regenerate Stage 2 with a stricter prompt for a true round, full-bleed flat production disk. Do not solve a bad source by inventing a new decorative rim.
+
 When using built-in image generation:
 
 ```bash
@@ -108,20 +115,24 @@ Before asking the user to approve the print files, confirm:
 
 ## Stage 4: White / Raised Channel And Factory Handoff
 
-Create same-size black templates from approved CMYK masters:
+Create same-size white/relief channels from approved CMYK masters. Use automatic extraction for a first production draft:
 
 ```bash
-python scripts/make_white_channel_template.py <project>/production/front_CMYK_Color_Print_Layer.png <project>/production/front_White_Raised_Relief_Channel.png
-python scripts/make_white_channel_template.py <project>/production/reverse_CMYK_Color_Print_Layer.png <project>/production/reverse_White_Raised_Relief_Channel.png
+python scripts/generate_white_relief_channel.py <project>/production/front_CMYK_Color_Print_Layer.png <project>/production/front_White_Raised_Relief_Channel.png --white-channel-mode flat_white_support
+python scripts/generate_white_relief_channel.py <project>/production/reverse_CMYK_Color_Print_Layer.png <project>/production/reverse_White_Raised_Relief_Channel.png --white-channel-mode flat_white_support
 ```
 
-Then create binary white-channel art using the approved strategy:
+Use `--white-channel-mode raised_white_build` only when the declared mode is raised/built-up ink. Use `make_white_channel_template.py` only when a blank manual channel is needed.
+
+Then manually review the binary white-channel art against the approved strategy:
 
 - White means print/apply the declared channel.
 - Black means none.
 - No gray, color, gradients, transparency, shadows, metal texture, trim edge, or background noise.
 - Use the exact same canvas, circle center, scale, rotation, and text positions as the matching CMYK master.
 - Select only approved CMYK elements; do not add new design elements.
+- Keep text, main numerals, central symbols, rays, large stars, ornament outlines, and functional highlights.
+- Avoid turning full dark backgrounds, tiny dust texture, dense star fields, chroma-key residue, or accidental outer rims into white/raised ink.
 
 Run full QA:
 

@@ -138,6 +138,7 @@ Hard AI image requirements:
 4. Include only the printable artwork that belongs inside the coin's physical metal border.
 5. Output as PNG with transparent exterior.
 6. Do not include the physical metal border itself: no coin rim, coin blank edge, thick outer metal ring, raised rim, bevel, thickness, cast shadow, lighting, display background, crop guide, safe-area line, trim line, halo, watermark, or white fringe.
+7. Do not create an accidental dark rim, pale rim, shadow rim, or outline that reads as a physical coin edge. Any outer decorative line must be flat printed artwork from the approved design.
 
 Design content:
 Front/reverse side: <paste the approved side design>.
@@ -152,7 +153,7 @@ These decorative elements are allowed because they are CMYK print content inside
 
 Do not redesign, simplify, beautify, add elements, remove approved elements, change text, or reinterpret the design. If the design itself needs correction, stop and return to the design plan instead of changing it during CMYK generation.
 
-Avoid: physical outer coin border, metal rim, blank coin edge, thick outer metal ring, raised rim, bevel, rim highlight, shadow, external background, white square background, chroma-key edge residue, floating isolated elements on white, missing inner background, missing printed decorative border, white border, white fringe, gray edge haze, elliptical or perspective circle, watermark, labels.
+Avoid: physical outer coin border, metal rim, blank coin edge, thick outer metal ring, raised rim, bevel, rim highlight, accidental black rim, accidental pale rim, shadow, external background, white square background, chroma-key edge residue, floating isolated elements on white, missing inner background, missing printed decorative border, white border, white fringe, gray edge haze, elliptical or perspective circle, watermark, labels.
 ```
 
 Authoring check before sending the prompt: the final AI image prompt must not contain the physical border reserve, inner print diameter, factory tolerance, crop math, canvas math, or local alpha mask math. After generation, remove the background, crop the transparent PNG canvas to the actual circular artwork edge, and lock hard circular alpha without cutting away a ring of artwork.

@@ -299,7 +299,8 @@ def white_channel_coverage(path: Path) -> float:
         rgba = image.convert("RGBA")
         visible_count = 0
         white_count = 0
-        for red, green, blue, alpha in rgba.getdata():
+        pixels = rgba.get_flattened_data() if hasattr(rgba, "get_flattened_data") else rgba.getdata()
+        for red, green, blue, alpha in pixels:
             if alpha == 0:
                 continue
             visible_count += 1

@@ -45,6 +45,8 @@ Confirm items that automated QA cannot prove:
 - White channel is based on the matching approved CMYK master and adds no new design elements.
 - White channel keeps important text, main silhouette, key structure, functional highlights, and required color support.
 - White channel excludes background texture, dust, smoke, tiny stars, dense fur, dense feathers, tiny roots, and large dark gradients unless explicitly approved.
+- White-channel generation method is recorded or reproducible, for example `generate_white_relief_channel.py` plus the declared `flat_white_support` or `raised_white_build` mode.
+- White-channel coverage is reviewed for the declared mode; unexpectedly low, full-flood, or rim-heavy coverage must be explained before delivery.
 - Required text spelling is correct, readable, and not cropped.
 - Every border and ring has a stated process; unspecified decorative borders are UV CMYK artwork.
 - Factory requirements for file type, ICC/device profile or RIP conversion, resolution, bleed, line/gap, and tolerance are confirmed or listed as open issues.

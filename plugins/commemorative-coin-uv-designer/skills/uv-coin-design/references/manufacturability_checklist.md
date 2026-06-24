@@ -24,12 +24,15 @@ Judge the approved design plan and generated CMYK print layers at the requested 
 - Outside the circular artwork must be transparent; the artwork circle should touch the square canvas bounds with no extra transparent reserve.
 - The CMYK print edge must have no white fringe, black fringe, chroma-key/color-field residue, gray halo, missing background, or semi-transparent feathering.
 - Printed decorative borders inside the physical metal border must remain in CMYK.
+- If the AI-generated disk is not mathematically round, use radial normalization as a geometry lock only after background removal and trim-to-artwork-edge crop. If normalization creates objectionable design distortion, regenerate the CMYK source instead of inventing or stretching a new rim.
+- Diagnose dark edges by pixel state: transparent preview background, hidden RGB exposed by hard alpha, intentional dark printed artwork, or actual residue. Do not treat all black-looking preview edges as print defects.
 
 ## 4. Border and Detail Risk
 
 - Avoid nested hairline rings, tight rope patterns, micro-bead rows, hairline filigree, and dense repeating raised relief unless factory minimum line/gap values are confirmed.
 - Use selective white support for opacity/brightness; do not automatically raise an entire decorative border.
 - Keep tiny repeated marks and background texture out of `raised_white_build`; CMYK may retain them when visually coherent.
+- Generate the first white-channel draft from the approved CMYK master, not from a new AI interpretation. Confirm coverage is plausible for the declared mode and manually remove accidental dust, dense background texture, chroma-key residue, or unintended outer rim selections.
 - For paired editions, confirm that the series milestone field is the only difference and that it does not require an unintended new mold or move shared artwork.
 
 ## 5. Approval

@@ -231,6 +231,7 @@ Exact required text:
 - Generate only the printable artwork that belongs inside the physical metal border.
 - Preserve flat printed decorative lines, text rings, star rings, pattern rings, ornaments, and other decorative borders inside the physical metal border.
 - Exclude the physical metal border itself: physical rim, blank coin edge, thick outer metal ring, raised rim, bevel, thickness, shadow, lighting, and display background.
+- Do not create an accidental dark rim, pale rim, shadow rim, or outline that reads as a physical coin edge.
 - After background removal, crop the transparent PNG canvas to the actual circular artwork edge. Do not add a 1 mm transparent reserve and do not shrink or crop away a ring of artwork.
 - Do not place physical border width, print diameter, or crop math in the AI image prompt; enforce trimming locally after generation.
 
@@ -245,6 +246,8 @@ Exact required text:
 - Declared mode: {args.white_channel_mode}
 - Meaning of white: {channel_label}
 - Do not mix flat support and raised build without documented factory approval.
+- First draft may be generated from the approved CMYK master using `scripts/generate_white_relief_channel.py`.
+- Manual review must remove accidental background dust, dense texture, chroma-key residue, or unintended outer rim selections.
 
 ## Front
 
@@ -279,6 +282,8 @@ Exact required text:
 - [ ] CMYK artwork is full-bleed to the printed artwork edge after background removal and trimming.
 - [ ] Printed decorative borders, text bands, pattern bands, rays, inner frames, and texture borders inside the physical metal border are preserved in CMYK.
 - [ ] CMYK layers have no white border, white exterior, white fringe, chroma-key/color-field residue, gray halo, missing background near trim, perspective ellipse, or semi-transparent feathered edge.
+- [ ] Dark/pale edge issues were diagnosed by alpha and RGB pixels before changing artwork: viewer background, hidden RGB, real printed design, or actual residue.
+- [ ] If radial normalization visibly distorted the design, the source was regenerated or the least disruptive acceptable normalization was selected; no invented rim was added.
 - [ ] Production layers contain no physical metal rim, blank coin edge, thick outer metal ring, raised rim, bevel, shadow, lighting, or display background.
 - [ ] Production layers do not remove intentional flat printed decorative lines, text rings, star rings, pattern rings, ornaments, or decorative borders merely because they are circular or close to the print edge.
 - [ ] Same-side CMYK and white channel dimensions match exactly.
@@ -287,6 +292,7 @@ Exact required text:
 - [ ] White channels are pure black/white only.
 - [ ] White channels are based on approved CMYK masters and add no new elements.
 - [ ] White channels exclude dense background texture, tiny dust, smoke, stars, hair, and large dark gradients.
+- [ ] White-channel generation method is recorded or reproducible, for example `generate_white_relief_channel.py` with the declared white-channel mode.
 - [ ] Final full QA passed with `qa_uv_layers.py <project-folder> --stage full --strict-png`.
 - [ ] Required text spelling is correct and not cropped.
 - [ ] UV color risks are documented.

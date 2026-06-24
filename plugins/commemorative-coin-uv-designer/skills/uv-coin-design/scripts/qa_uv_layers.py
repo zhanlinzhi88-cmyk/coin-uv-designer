@@ -21,8 +21,10 @@ SIDES = ("front", "reverse")
 LAYER_TYPES = ("CMYK_Color_Print_Layer", "White_Raised_Relief_Channel")
 CMYK_ONLY_LAYER_TYPES = ("CMYK_Color_Print_Layer",)
 EXTENSIONS = (".png", ".tif", ".tiff", ".jpg", ".jpeg")
-REQUIRED_CMYK_METHOD = "ai_image_generation_from_confirmed_mockup"
+DIRECT_CMYK_METHOD = "ai_image_generation_from_approved_design_plan"
 WHITE_CHANNEL_MODES = {"flat_white_support", "raised_white_build"}
+CMYK_CANVAS_MODES = {"trimmed_to_print_artwork", "full_coin_canvas"}
+PrintGeometry = dict[str, float | str | None]
 
 
 def parse_args() -> argparse.Namespace:
@@ -37,7 +39,7 @@ def parse_args() -> argparse.Namespace:
         "--stage",
         choices=("cmyk", "full"),
         default="full",
-        help="Use 'cmyk' for Stage 3 CMYK-only QA, or 'full' for final four-layer QA.",
+        help="Use 'cmyk' for CMYK-only QA, or 'full' for final four-layer QA.",
     )
     return parser.parse_args()
 
@@ -54,16 +56,27 @@ def find_layer(production_dir: Path, side: str, layer_type: str, strict_png: boo
     return None
 
 
-def read_project_settings(project_dir: Path) -> tuple[str, str, list[str]]:
+def metadata_float(value: Any) -> float | None:
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return None
+    return None
+
+
+def read_project_settings(project_dir: Path) -> tuple[str, str, PrintGeometry, list[str]]:
     meta_path = project_dir / "brief" / "project_meta.json"
     if not meta_path.is_file():
-        return "unspecified", "unspecified", [
+        return "unspecified", "unspecified", {}, [
             "Missing brief/project_meta.json; white-channel and geometry modes are unspecified."
         ]
     try:
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        return "unspecified", "unspecified", [f"Cannot read project_meta.json: {exc}"]
+        return "unspecified", "unspecified", {}, [f"Cannot read project_meta.json: {exc}"]
     errors: list[str] = []
     mode = meta.get("white_channel_mode")
     if mode not in WHITE_CHANNEL_MODES:
@@ -79,7 +92,22 @@ def read_project_settings(project_dir: Path) -> tuple[str, str, list[str]]:
             "non-circular work requires the factory's template and adapted QA."
         )
         geometry_mode = str(geometry_mode or "unspecified")
-    return str(mode), geometry_mode, errors
+    print_geometry = {
+        "cmyk_canvas_mode": str(meta.get("cmyk_canvas_mode") or "full_coin_canvas"),
+        "canvas_diameter_mm": metadata_float(
+            meta.get("canvas_diameter_mm", meta.get("size_mm"))
+        ),
+        "physical_metal_border_mm": metadata_float(meta.get("physical_metal_border_mm")),
+        "cmyk_inner_print_diameter_mm": metadata_float(
+            meta.get("cmyk_inner_print_diameter_mm")
+        ),
+    }
+    if print_geometry["cmyk_canvas_mode"] not in CMYK_CANVAS_MODES:
+        errors.append(
+            "project_meta.json cmyk_canvas_mode must be trimmed_to_print_artwork "
+            "or full_coin_canvas."
+        )
+    return str(mode), geometry_mode, print_geometry, errors
 
 
 def inspect_image(path: Path) -> dict[str, Any]:
@@ -106,15 +134,37 @@ def inspect_image(path: Path) -> dict[str, Any]:
         }
 
 
-def expected_circle_alpha(size: tuple[int, int]) -> Image.Image:
+def print_circle_bbox(size: tuple[int, int], print_geometry: PrintGeometry) -> tuple[int, int, int, int]:
+    width, height = size
+    if print_geometry.get("cmyk_canvas_mode") == "trimmed_to_print_artwork":
+        return (0, 0, width - 1, height - 1)
+    canvas_mm = print_geometry.get("canvas_diameter_mm")
+    inner_mm = print_geometry.get("cmyk_inner_print_diameter_mm")
+    border_mm = print_geometry.get("physical_metal_border_mm")
+    canvas_mm = canvas_mm if isinstance(canvas_mm, (int, float)) else None
+    inner_mm = inner_mm if isinstance(inner_mm, (int, float)) else None
+    border_mm = border_mm if isinstance(border_mm, (int, float)) else None
+    if inner_mm is None and canvas_mm is not None and border_mm is not None:
+        inner_mm = canvas_mm - (border_mm * 2)
+    if canvas_mm is None or inner_mm is None or canvas_mm <= 0 or not 0 < inner_mm <= canvas_mm:
+        return (0, 0, width - 1, height - 1)
+
+    diameter_px = round(min(width, height) * (inner_mm / canvas_mm))
+    diameter_px = max(1, min(min(width, height), diameter_px))
+    left = (width - diameter_px) // 2
+    top = (height - diameter_px) // 2
+    return (left, top, left + diameter_px - 1, top + diameter_px - 1)
+
+
+def expected_circle_alpha(size: tuple[int, int], print_geometry: PrintGeometry) -> Image.Image:
     width, height = size
     mask = Image.new("L", (width, height), 0)
     draw = ImageDraw.Draw(mask)
-    draw.ellipse((0, 0, width - 1, height - 1), fill=255)
+    draw.ellipse(print_circle_bbox(size, print_geometry), fill=255)
     return mask
 
 
-def check_cmyk_circle_alpha(path: Path) -> tuple[bool, list[str]]:
+def check_cmyk_circle_alpha(path: Path, print_geometry: PrintGeometry) -> tuple[bool, list[str]]:
     messages: list[str] = []
     with Image.open(path) as image:
         rgba = image.convert("RGBA")
@@ -126,7 +176,7 @@ def check_cmyk_circle_alpha(path: Path) -> tuple[bool, list[str]]:
         alpha_values = set(alpha_bytes)
         if alpha_values - {0, 255}:
             messages.append("Alpha must be binary 0/255 only; semi-transparent edges can show as white fringe.")
-        expected = expected_circle_alpha((width, height))
+        expected = expected_circle_alpha((width, height), print_geometry)
         mismatch = 0
         for actual, wanted in zip(alpha_bytes, expected.tobytes()):
             if actual != wanted:
@@ -149,13 +199,14 @@ def check_cmyk_circle_alpha(path: Path) -> tuple[bool, list[str]]:
     return not messages, messages
 
 
-def check_no_white_edge(path: Path) -> tuple[bool, list[str]]:
+def check_no_white_edge(path: Path, print_geometry: PrintGeometry) -> tuple[bool, list[str]]:
     messages: list[str] = []
     with Image.open(path) as image:
         rgba = image.convert("RGBA")
         width, height = rgba.size
-        center = ((width - 1) / 2, (height - 1) / 2)
-        radius = (min(width, height) - 1) / 2
+        left, top, right, bottom = print_circle_bbox((width, height), print_geometry)
+        center = ((left + right) / 2, (top + bottom) / 2)
+        radius = min(right - left, bottom - top) / 2
         band = max(6, round(width * 0.006))
         edge_pixels = 0
         white_pixels = 0
@@ -175,6 +226,39 @@ def check_no_white_edge(path: Path) -> tuple[bool, list[str]]:
             if ratio > 0.01:
                 messages.append(
                     f"Visible neutral white edge detected near the CMYK print edge ({ratio:.2%} of edge band)."
+                )
+    return not messages, messages
+
+
+def check_no_chroma_key_edge(path: Path, print_geometry: PrintGeometry) -> tuple[bool, list[str]]:
+    messages: list[str] = []
+    with Image.open(path) as image:
+        rgba = image.convert("RGBA")
+        width, height = rgba.size
+        left, top, right, bottom = print_circle_bbox((width, height), print_geometry)
+        center = ((left + right) / 2, (top + bottom) / 2)
+        radius = min(right - left, bottom - top) / 2
+        band = max(6, round(width * 0.006))
+        edge_pixels = 0
+        chroma_pixels = 0
+        px = rgba.load()
+        for y in range(height):
+            dy = y - center[1]
+            for x in range(width):
+                dx = x - center[0]
+                distance = (dx * dx + dy * dy) ** 0.5
+                if radius - band <= distance <= radius and px[x, y][3] == 255:
+                    edge_pixels += 1
+                    red, green, blue, _alpha = px[x, y]
+                    is_green_key = green >= 180 and red <= 120 and blue <= 120
+                    is_magenta_key = red >= 180 and blue >= 180 and green <= 120
+                    if is_green_key or is_magenta_key:
+                        chroma_pixels += 1
+        if edge_pixels:
+            ratio = chroma_pixels / edge_pixels
+            if ratio > 0.005:
+                messages.append(
+                    f"Visible chroma-key edge detected near the CMYK print edge ({ratio:.2%} of edge band)."
                 )
     return not messages, messages
 
@@ -239,7 +323,7 @@ def main() -> None:
 
     if not project_dir.is_dir():
         raise SystemExit(f"Project folder does not exist: {project_dir}")
-    white_channel_mode, geometry_mode, settings_errors = read_project_settings(project_dir)
+    white_channel_mode, geometry_mode, print_geometry, settings_errors = read_project_settings(project_dir)
     errors.extend(settings_errors)
     if not production_dir.is_dir():
         errors.append(f"Missing production folder: {production_dir}")
@@ -247,7 +331,7 @@ def main() -> None:
         manifest_path = production_dir / "cmyk_source_manifest.json"
         if not manifest_path.is_file():
             errors.append(
-                "Missing production/cmyk_source_manifest.json. CMYK masters must record the user-confirmed effect image source."
+                "Missing production/cmyk_source_manifest.json. CMYK masters must record the approved design plan, AI method, prompt, and outputs."
             )
         else:
             try:
@@ -255,21 +339,31 @@ def main() -> None:
             except (OSError, json.JSONDecodeError) as exc:
                 errors.append(f"Cannot read cmyk_source_manifest.json: {exc}")
             else:
+                design_plan_file = manifest.get("design_plan_file")
                 source_image = manifest.get("source_image")
-                if not isinstance(source_image, str) or not source_image.strip():
-                    errors.append("cmyk_source_manifest.json missing non-empty source_image.")
-                elif not Path(source_image).expanduser().is_file():
+                generation_method = manifest.get("generation_method")
+                if generation_method == DIRECT_CMYK_METHOD:
+                    if not isinstance(design_plan_file, str) or not design_plan_file.strip():
+                        errors.append("cmyk_source_manifest.json missing non-empty design_plan_file for direct CMYK workflow.")
+                    elif not Path(design_plan_file).expanduser().is_file():
+                        errors.append(f"cmyk_source_manifest.json design_plan_file is not readable: {design_plan_file}")
+                else:
+                    errors.append(
+                        "cmyk_source_manifest.json generation_method must be "
+                        f"{DIRECT_CMYK_METHOD}; script crops or cutouts are not final CMYK masters."
+                    )
+                if (
+                    isinstance(source_image, str)
+                    and source_image.strip()
+                    and not Path(source_image).expanduser().is_file()
+                ):
                     warnings.append(
                         f"CMYK source image path is recorded but not readable on this machine: {source_image}"
                     )
-                generation_method = manifest.get("generation_method")
-                if generation_method != REQUIRED_CMYK_METHOD:
-                    errors.append(
-                        "cmyk_source_manifest.json generation_method must be "
-                        f"{REQUIRED_CMYK_METHOD}; script crops or cutouts are not final CMYK masters."
-                    )
                 if manifest.get("geometry_mode") != geometry_mode:
                     errors.append("cmyk_source_manifest.json geometry_mode does not match project metadata.")
+                if manifest.get("cmyk_canvas_mode", "full_coin_canvas") != print_geometry.get("cmyk_canvas_mode"):
+                    errors.append("cmyk_source_manifest.json cmyk_canvas_mode does not match project metadata.")
                 if manifest.get("white_channel_mode") != white_channel_mode:
                     errors.append(
                         "cmyk_source_manifest.json white_channel_mode does not match project metadata."
@@ -315,12 +409,16 @@ def main() -> None:
             if layer_type == "CMYK_Color_Print_Layer" and info["center_alpha"] != 255:
                 errors.append(f"{layer_path.name}: CMYK PNG center should be fully opaque.")
             if layer_type == "CMYK_Color_Print_Layer":
-                ok, messages = check_cmyk_circle_alpha(layer_path)
+                ok, messages = check_cmyk_circle_alpha(layer_path, print_geometry)
                 info["perfect_circle_alpha"] = ok
                 if not ok:
                     errors.extend(f"{layer_path.name}: {message}" for message in messages)
-                ok, messages = check_no_white_edge(layer_path)
+                ok, messages = check_no_white_edge(layer_path, print_geometry)
                 info["no_visible_white_edge"] = ok
+                if not ok:
+                    errors.extend(f"{layer_path.name}: {message}" for message in messages)
+                ok, messages = check_no_chroma_key_edge(layer_path, print_geometry)
+                info["no_visible_chroma_key_edge"] = ok
                 if not ok:
                     errors.extend(f"{layer_path.name}: {message}" for message in messages)
 
@@ -360,7 +458,7 @@ def main() -> None:
         [
             "Manual check still required: no physical metal rim, blank coin edge, bevel, shadow, lighting, or display background.",
             "Manual check still required: printed decorative borders, text bands, pattern bands, rays, inner frames, and texture borders inside the physical metal border are preserved in CMYK.",
-            "Manual check still required: for normal 40 mm round coins, CMYK print artwork follows the approved border rule, typically a centered 38 mm print circle inside the 1 mm physical metal border unless the project/factory specifies otherwise.",
+            "Manual check still required: CMYK print artwork is trimmed to the actual printed artwork edge when cmyk_canvas_mode=trimmed_to_print_artwork, with no extra transparent reserve.",
             "Manual check still required: CMYK and white channel centers, artwork scale, and text positions align.",
             "Manual check still required: spelling, safe margins, copyright/IP, and cultural risks.",
         ]
@@ -371,6 +469,7 @@ def main() -> None:
         "stage": args.stage,
         "white_channel_mode": white_channel_mode,
         "geometry_mode": geometry_mode,
+        "print_geometry": print_geometry,
         "checked_at": datetime.now().isoformat(timespec="seconds"),
         "passed": not errors,
         "errors": errors,
@@ -401,6 +500,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Stage: `{report['stage']}`",
         f"- White-channel mode: `{report['white_channel_mode']}`",
         f"- Geometry mode: `{report['geometry_mode']}`",
+        f"- Print geometry: `{report['print_geometry']}`",
         f"- Checked at: `{report['checked_at']}`",
         f"- Status: **{status}**",
         "",
@@ -430,6 +530,9 @@ def render_markdown(report: dict[str, Any]) -> str:
             no_white_edge = info.get("no_visible_white_edge")
             if no_white_edge is not None:
                 suffix_parts.append(f"no visible white edge: {no_white_edge}")
+            no_chroma_key_edge = info.get("no_visible_chroma_key_edge")
+            if no_chroma_key_edge is not None:
+                suffix_parts.append(f"no visible chroma-key edge: {no_chroma_key_edge}")
             coverage = info.get("white_coverage_ratio")
             if coverage is not None:
                 suffix_parts.append(f"white coverage: {coverage:.2%}")

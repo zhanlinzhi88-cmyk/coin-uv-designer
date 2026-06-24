@@ -25,8 +25,6 @@ IMAGE_EXTENSIONS = {".png", ".webp", ".jpg", ".jpeg"}
 FRONT_FINAL = "front_CMYK_Color_Print_Layer.png"
 REVERSE_FINAL = "reverse_CMYK_Color_Print_Layer.png"
 CAPTURE_MANIFEST = "builtin_imagegen_capture_manifest.json"
-STAGE2_CONFIRMED = "stage2-confirmed-mockup.png"
-STAGE2_RECORD = "stage2_confirmed_mockup.json"
 
 
 @dataclass(frozen=True)
@@ -118,12 +116,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--approve-single-to",
-        help="Approved destination path for a single candidate, such as concept/stage2-confirmed-mockup.png.",
-    )
-    parser.add_argument(
-        "--write-stage2-record",
-        action="store_true",
-        help="When approving a single candidate to concept/stage2-confirmed-mockup.png, write the Stage 2 confirmation record.",
+        help="Approved destination path for a single candidate.",
     )
     parser.add_argument(
         "--reject-candidate",
@@ -361,28 +354,6 @@ def inspect_image(path: Path) -> dict[str, object]:
         }
 
 
-def write_stage2_record(project_dir: Path, target: Path, approved: dict[str, object]) -> Path:
-    expected = (project_dir / "concept" / STAGE2_CONFIRMED).resolve()
-    if target.resolve() != expected:
-        raise SystemExit(
-            "--write-stage2-record requires --approve-single-to to be "
-            f"{expected}"
-        )
-    record_path = project_dir / "concept" / STAGE2_RECORD
-    record = {
-        "confirmed_mockup": str(target),
-        "original_source": str(approved.get("single_source", "")),
-        "source_info": inspect_image(target),
-        "confirmed_info": inspect_image(target),
-        "approval_note": "User approved this built-in Stage 2 visual mockup for Stage 3 source-lock.",
-        "capture_manifest": str(project_dir / "qa" / CAPTURE_MANIFEST),
-        "created_at": datetime.now().isoformat(timespec="seconds"),
-        "stage3_gate": "Stage 3 may start only from this local confirmed mockup file.",
-    }
-    record_path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return record_path
-
-
 def approve_pair_candidate(project_dir: Path, manifest_path: Path, data: dict[str, object], force: bool) -> None:
     front_candidate = Path(str(data.get("front_candidate", ""))).resolve()
     reverse_candidate = Path(str(data.get("reverse_candidate", ""))).resolve()
@@ -420,7 +391,6 @@ def approve_single_candidate(
     manifest_path: Path,
     data: dict[str, object],
     approve_single_to: str | None,
-    write_stage2: bool,
     force: bool,
 ) -> None:
     if not approve_single_to:
@@ -444,9 +414,6 @@ def approve_single_candidate(
     )
     approved.pop("single_candidate", None)
     capture_manifest = write_capture_manifest(project_dir, approved)
-    if write_stage2:
-        record_path = write_stage2_record(project_dir, target, approved)
-        print(f"Stage 2 confirmation record: {record_path}")
     cleanup_candidate_dir(manifest_path, data)
     print(f"Approved single image: {target}")
     print(f"Approved capture manifest: {capture_manifest}")
@@ -457,11 +424,10 @@ def approve_candidate(
     manifest_raw: str,
     force: bool,
     approve_single_to: str | None,
-    write_stage2: bool,
 ) -> None:
     manifest_path, data = load_candidate_manifest(manifest_raw, project_dir)
     if data.get("candidate_type") == "single" or "single_candidate" in data:
-        approve_single_candidate(project_dir, manifest_path, data, approve_single_to, write_stage2, force)
+        approve_single_candidate(project_dir, manifest_path, data, approve_single_to, force)
     else:
         approve_pair_candidate(project_dir, manifest_path, data, force)
 
@@ -693,7 +659,6 @@ def main() -> None:
             args.approve_candidate,
             args.force,
             args.approve_single_to,
-            args.write_stage2_record,
         )
         return
     if args.reject_candidate:

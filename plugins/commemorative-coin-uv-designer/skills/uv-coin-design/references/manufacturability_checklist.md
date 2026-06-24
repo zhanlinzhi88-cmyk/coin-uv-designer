@@ -1,10 +1,10 @@
-# Stage 2 Manufacturability Gate
+# Stage 2 Direct CMYK Manufacturability Gate
 
-Judge the mockup at the requested physical size, not only enlarged on screen.
+Judge the approved design plan and generated CMYK print layers at the requested physical size, not only enlarged on screen.
 
 ## 1. Process Map
 
-- Label every visible area as physical rim/metal, molded or recessed relief, CMYK-only, white channel, or intentional blank metal.
+- Label every visible area as physical rim/metal reserve, CMYK-only artwork, white channel, molded/recessed relief, or intentional blank metal.
 - Reject any ring, border, texture, or highlight whose process is ambiguous.
 - Keep the physical outer rim simple unless the brief specifies another construction.
 - Treat an unspecified ornamental border as UV CMYK inside the printable field, not molded metal.
@@ -12,19 +12,26 @@ Judge the mockup at the requested physical size, not only enlarged on screen.
 
 ## 2. Actual-Size Read
 
-- View at the requested diameter or primary dimension, for example 35 mm for a 35 mm coin.
+- View at the requested diameter or primary dimension, for example 40 mm for a 40 mm round coin.
 - Require the main subject, hierarchy, exact text, and essential symbolism to read without zooming.
 - Keep text, major silhouettes, thin appendages, and physical relief gaps visibly distinct.
 - Preserve fine CMYK texture, natural gradients, painterly modeling, and secondary detail when they remain coherent.
 - Simplify only visible noise, muddy color, unreadable text, merged physical relief, unstable raised structures, or repeating patterns that collapse.
 
-## 3. Border and Detail Risk
+## 3. CMYK Print Geometry
 
-- Avoid nested hairline rings, tight rope patterns, micro-bead rows, hairline filigree, and dense repeating relief unless factory minimum line/gap values are confirmed.
+- For normal 40 mm round coins, record the physical 40 mm coin and approximate 38 mm print artwork area in metadata, but deliver the CMYK PNG as a square transparent image cropped to the actual circular artwork edge unless the factory specifies otherwise.
+- Outside the circular artwork must be transparent; the artwork circle should touch the square canvas bounds with no extra transparent reserve.
+- The CMYK print edge must have no white fringe, black fringe, chroma-key/color-field residue, gray halo, missing background, or semi-transparent feathering.
+- Printed decorative borders inside the physical metal border must remain in CMYK.
+
+## 4. Border and Detail Risk
+
+- Avoid nested hairline rings, tight rope patterns, micro-bead rows, hairline filigree, and dense repeating raised relief unless factory minimum line/gap values are confirmed.
 - Use selective white support for opacity/brightness; do not automatically raise an entire decorative border.
 - Keep tiny repeated marks and background texture out of `raised_white_build`; CMYK may retain them when visually coherent.
 - For paired editions, confirm that the series milestone field is the only difference and that it does not require an unintended new mold or move shared artwork.
 
-## 4. Approval
+## 5. Approval
 
-Do not approve Stage 2 until collector-grade quality, market hook, exact text, process map, border construction, UV color support, and white-channel strategy are feasible. Evaluate CMYK detail separately from physical or raised detail. Record unknown factory tolerances instead of inventing them.
+Do not approve Stage 2 CMYK until collector-grade quality, market hook, exact text, process map, border construction, UV color support, white-channel strategy, and PNG transparency geometry are feasible. Evaluate CMYK detail separately from physical or raised detail. Record unknown factory tolerances instead of inventing them.

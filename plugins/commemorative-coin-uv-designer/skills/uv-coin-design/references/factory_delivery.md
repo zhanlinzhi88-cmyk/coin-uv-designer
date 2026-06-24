@@ -29,33 +29,28 @@ QA 结果与未决事项 / QA Results and Open Issues
 
 Confirm items that automated QA cannot prove:
 
-<<<<<<< HEAD
-- Front and reverse both have CMYK and white raised relief layers.
-- Approved Stage 2 source exists as `concept/stage2-confirmed-mockup.png` with `concept/stage2_confirmed_mockup.json`.
+- Front and reverse both have CMYK and white raised relief / white ink layers.
+- Approved design source exists as `brief/approved_design_plan.md`.
+- `cmyk_source_manifest.json` identifies the approved design plan, optional authorized reference images, AI generation method, prompt file, and CMYK output files.
 - CMYK layers are PNG files on 1:1 square canvases.
 - CMYK layers have centered true circular print areas.
 - For normal 40 mm round coins, the physical metal border is approximately 1 mm and the CMYK print area is approximately 38 mm unless the project/factory specifies otherwise.
-- CMYK layers have full-bleed artwork to the inner print circle, transparent pixels outside the print circle, and no white border, white exterior, white fringe, gray halo, missing background, perspective ellipse, or semi-transparent feathered edge.
+- CMYK layers are cropped to the actual circular print artwork edge, with transparent pixels only outside the circle and no extra transparent reserve for the physical metal border.
+- CMYK layers have full-bleed artwork to the print artwork edge and no white border, white exterior, white fringe, chroma-key/color-field residue, gray halo, missing background, perspective ellipse, or semi-transparent feathered edge.
 - Production layers have no physical metal rim, blank edge, bevel, shadow, lighting, perspective, or display background.
 - Printed decorative borders, text bands, pattern bands, rays, inner frames, and texture borders inside the physical metal border are preserved in CMYK.
-- Same side CMYK and white channel have identical canvas size, center, scale, and text position.
-- White channel is a raised relief / white ink construction map: white means print that channel; black means no channel.
+- Same-side CMYK and white channel have identical canvas size, center, scale, and text position.
+- White-channel mode is explicitly `flat_white_support` or `raised_white_build`; channel content matches that one meaning and the approved strategy.
 - White channel is pure black and white; no gray, color, gradient, shadow, semi-transparent pixels, or metallic texture.
 - White channel is based on the matching approved CMYK master and adds no new design elements.
 - White channel keeps important text, main silhouette, key structure, functional highlights, and required color support.
-- White channel excludes background texture, dust, smoke, tiny stars, dense fur, dense feathers, tiny roots, and large dark gradients.
-- Required text spelling is correct and not cropped.
-- UV color risks are documented.
-- Copyright, IP, portrait, official symbol, military/political/religious, and cultural risks are resolved or disclosed.
-=======
-- Required text is correctly spelled, readable, and uncropped.
+- White channel excludes background texture, dust, smoke, tiny stars, dense fur, dense feathers, tiny roots, and large dark gradients unless explicitly approved.
+- Required text spelling is correct, readable, and not cropped.
 - Every border and ring has a stated process; unspecified decorative borders are UV CMYK artwork.
-- The white-channel mode is explicitly `flat_white_support` or `raised_white_build`; channel content matches that one meaning and the approved strategy.
 - Factory requirements for file type, ICC/device profile or RIP conversion, resolution, bleed, line/gap, and tolerance are confirmed or listed as open issues.
 - Shaped, pierced, curved, and non-circular products use the factory's approved die/cutline/relief template; circular QA is not cited as proof for them.
-- Copyright, portrait, official-symbol, military, political, religious, and cultural risks are resolved or disclosed.
-- `cmyk_source_manifest.json` identifies the confirmed Stage 2 source and AI editing method.
+- UV color risks are documented.
+- Copyright, IP, portrait, official-symbol, military, political, religious, and cultural risks are resolved or disclosed.
 - CMYK and full QA reports pass; unresolved exceptions are stated clearly.
->>>>>>> 050f76fa85d5f842d0e019682fdc47d7b698c718
 
 Do not call the package final when any required check is unknown.

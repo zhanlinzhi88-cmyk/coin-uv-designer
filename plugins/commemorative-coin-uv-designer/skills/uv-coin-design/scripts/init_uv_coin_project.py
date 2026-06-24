@@ -26,6 +26,21 @@ def default_root() -> Path:
     return Path.home() / "Documents" / "Product Design" / "projects"
 
 
+def parse_numeric_mm(value: str) -> float | None:
+    try:
+        return float(value)
+    except ValueError:
+        return None
+
+
+def format_mm(value: float | None) -> str:
+    if value is None:
+        return "factory template required"
+    if value.is_integer():
+        return str(int(value))
+    return f"{value:g}"
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Create an independent local project folder for a UV printed coin."
@@ -87,6 +102,17 @@ def main() -> None:
         if args.white_channel_mode == "flat_white_support"
         else "raised or built-up white ink"
     )
+    size_value_mm = parse_numeric_mm(args.size_mm)
+    physical_metal_border_mm = (
+        1.0 if geometry_mode == "circular_uv" and size_value_mm is not None else None
+    )
+    cmyk_inner_print_diameter_mm = (
+        size_value_mm - (physical_metal_border_mm * 2)
+        if size_value_mm is not None and physical_metal_border_mm is not None
+        else None
+    )
+    physical_border_label = format_mm(physical_metal_border_mm)
+    inner_print_label = format_mm(cmyk_inner_print_diameter_mm)
     meta = {
         "project_name": args.name,
         "project_slug": project_slug,
@@ -95,12 +121,16 @@ def main() -> None:
         "white_channel_mode": args.white_channel_mode,
         "size_mm": args.size_mm,
         "shape": args.shape,
-<<<<<<< HEAD
-        "default_physical_metal_border_mm": "1 for normal 40 mm round coins unless user/factory specifies otherwise",
-        "default_cmyk_inner_print_area": "38 mm centered circle for a 40 mm round coin with 1 mm physical metal border",
-=======
         "geometry_mode": geometry_mode,
->>>>>>> 050f76fa85d5f842d0e019682fdc47d7b698c718
+        "cmyk_canvas_mode": "trimmed_to_print_artwork",
+        "canvas_diameter_mm": size_value_mm,
+        "physical_metal_border_mm": physical_metal_border_mm,
+        "cmyk_inner_print_diameter_mm": cmyk_inner_print_diameter_mm,
+        "print_geometry_note": (
+            "Physical metal border is not CMYK artwork. Final CMYK PNGs are trimmed "
+            "to the actual printed artwork edge; printed decorative borders inside "
+            "the metal border remain part of the CMYK print layer."
+        ),
         "target_market": args.market,
         "standard_layers": [
             "front_CMYK_Color_Print_Layer.png",
@@ -124,26 +154,24 @@ def main() -> None:
 - Size: {args.size_mm} mm
 - Shape: {args.shape}
 - Geometry mode: {geometry_mode}
+- CMYK canvas mode: trimmed_to_print_artwork
 - Target geography: {args.market}
 - Audience / sales tier / gift use:
 - Theme and required elements:
 - Required text:
 - Candidate text from reference:
 - Metal base / plating:
-<<<<<<< HEAD
-- Physical metal border width:
-- Inner CMYK print area:
+- Physical metal border width: {physical_border_label} mm physical rim, not CMYK artwork
+- Inner CMYK print area: {inner_print_label} mm print artwork, delivered as a transparent PNG trimmed to the artwork edge
 - Printed decorative border / inner ornament notes:
 - Border identity rule: physical metal border is not CMYK artwork; printed decorative borders inside it must remain in CMYK.
 - Reference image usage:
 - User preferences:
 - Assumptions / pending confirmations:
-=======
 - Reference roles: authorized core / style / theme-mood
 - Retain / transform / exclude decisions:
 - Series or edition plan:
 - Working assumptions:
->>>>>>> 050f76fa85d5f842d0e019682fdc47d7b698c718
 
 ## Risk Review
 
@@ -157,12 +185,57 @@ def main() -> None:
 ## Stage Record
 
 - Stage 0/1 concept selection:
-- Stage 2 mockup approval:
+- Approved design plan saved to `brief/approved_design_plan.md`:
+- Stage 2 direct CMYK print layers approval:
 - Stage 2 border identity confirmed: physical metal border vs printed decorative border:
-- Stage 2 confirmed mockup saved to `concept/stage2-confirmed-mockup.png`:
-- Stage 3 AI-generated CMYK + white-channel strategy approval:
-- Stage 4 white channel approval:
-- Stage 5 final handoff:
+- Stage 3 white channel approval:
+- Stage 4 final handoff:
+""",
+    )
+    write_once(
+        project_dir / "brief" / "approved_design_plan.md",
+        f"""# Approved Design Plan
+
+Project: {args.name}
+Approved concept:
+Date/user confirmation:
+Finished size and shape: {args.size_mm} mm {args.shape}
+Physical metal border: {physical_border_label} mm physical rim, not CMYK artwork
+CMYK print area: {inner_print_label} mm print artwork, delivered as a transparent PNG trimmed to the artwork edge
+White-channel mode: {args.white_channel_mode}
+Target market: {args.market}
+Reference roles and allowed use:
+Exact required text:
+
+## Front CMYK Design
+
+- Main subject:
+- Supporting elements:
+- Printed decorative borders or rings:
+- Background/texture:
+- Color palette:
+- Text placement:
+
+## Reverse CMYK Design
+
+- Main subject:
+- Supporting elements:
+- Printed decorative borders or rings:
+- Background/texture:
+- Color palette:
+- Text placement:
+
+## Production Constraints
+
+- Generate direct CMYK transparent PNG print layers from this approved design plan.
+- Generate only the printable artwork that belongs inside the physical metal border.
+- Preserve flat printed decorative lines, text rings, star rings, pattern rings, ornaments, and other decorative borders inside the physical metal border.
+- Exclude the physical metal border itself: physical rim, blank coin edge, thick outer metal ring, raised rim, bevel, thickness, shadow, lighting, and display background.
+- After background removal, crop the transparent PNG canvas to the actual circular artwork edge. Do not add a 1 mm transparent reserve and do not shrink or crop away a ring of artwork.
+- Do not place physical border width, print diameter, or crop math in the AI image prompt; enforce trimming locally after generation.
+
+## Open Assumptions / User Confirmations
+
 """,
     )
     write_once(
@@ -194,20 +267,20 @@ def main() -> None:
 
 - [ ] Front and reverse both have CMYK and white-channel layers.
 - [ ] White-channel mode is `{args.white_channel_mode}` and the factory notes use the same meaning.
-- [ ] Approved Stage 2 mockup is saved locally as `concept/stage2-confirmed-mockup.png`.
-- [ ] `concept/stage2_confirmed_mockup.json` records the approved mockup source.
-- [ ] Stage 2 mockup clearly identifies the physical metal border and any printed decorative border.
+- [ ] Approved design plan is saved locally as `brief/approved_design_plan.md`.
+- [ ] Direct CMYK prompts are saved in `production/stage2_cmyk_ai_prompt.md` or another recorded prompt file.
+- [ ] The approved design plan clearly identifies the physical metal border and any printed decorative border.
 - [ ] For normal 40 mm round coins, the physical metal border is approximately 1 mm and the CMYK print area is approximately 38 mm unless the project/factory says otherwise.
-- [ ] Stage 3 readiness passed with `verify_stage3_ready.py <project-folder>`.
-- [ ] CMYK source manifest records AI image generation/editing from `concept/stage2-confirmed-mockup.png`.
-- [ ] CMYK layers are not script crops, threshold output, background-removal cutouts, or prompt-only redesigns.
-- [ ] Stage 3 CMYK QA passed with `qa_uv_layers.py <project-folder> --stage cmyk --strict-png`.
-- [ ] CMYK layers are PNG files on 1:1 square canvases with centered true circular alpha.
-- [ ] CMYK artwork is full-bleed to the inner print circle before geometry locking.
+- [ ] CMYK PNG canvas is trimmed to the actual circular artwork edge; there is no extra transparent reserve around the print artwork.
+- [ ] CMYK source manifest records AI image generation/editing from the approved design plan and authorized references.
+- [ ] CMYK layers are not script crops, threshold output, background-removal cutouts, or unapproved prompt-only redesigns.
+- [ ] Stage 2 CMYK QA passed with `qa_uv_layers.py <project-folder> --stage cmyk --strict-png`.
+- [ ] CMYK layers are PNG files on 1:1 square canvases with centered true circular alpha touching the canvas edge.
+- [ ] CMYK artwork is full-bleed to the printed artwork edge after background removal and trimming.
 - [ ] Printed decorative borders, text bands, pattern bands, rays, inner frames, and texture borders inside the physical metal border are preserved in CMYK.
-- [ ] CMYK layers have no white border, white exterior, white fringe, gray halo, missing background near trim, perspective ellipse, or semi-transparent feathered edge.
-- [ ] Production layers contain no physical metal rim, blank coin edge, bevel, shadow, lighting, or display background.
-- [ ] Production layers do not remove intentional printed decorative borders merely because they are circular.
+- [ ] CMYK layers have no white border, white exterior, white fringe, chroma-key/color-field residue, gray halo, missing background near trim, perspective ellipse, or semi-transparent feathered edge.
+- [ ] Production layers contain no physical metal rim, blank coin edge, thick outer metal ring, raised rim, bevel, shadow, lighting, or display background.
+- [ ] Production layers do not remove intentional flat printed decorative lines, text rings, star rings, pattern rings, ornaments, or decorative borders merely because they are circular or close to the print edge.
 - [ ] Same-side CMYK and white channel dimensions match exactly.
 - [ ] Same-side center, scale, text position, and artwork position match.
 - [ ] White channels implement only the declared project mode, not a mixed or grayscale preview.

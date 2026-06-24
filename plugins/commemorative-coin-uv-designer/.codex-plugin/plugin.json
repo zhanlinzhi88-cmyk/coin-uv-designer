@@ -1,12 +1,7 @@
 {
   "name": "commemorative-coin-uv-designer",
-<<<<<<< HEAD
-  "version": "0.1.0+codex.20260622173650",
-  "description": "Production-safe UV commemorative coin design workflow for Codex.",
-=======
-  "version": "0.1.0+codex.local-20260620-065203",
-  "description": "Senior international commemorative coin design workflow for Western collector markets.",
->>>>>>> 050f76fa85d5f842d0e019682fdc47d7b698c718
+  "version": "0.1.0+codex.20260624145359",
+  "description": "Production-safe senior international commemorative coin design workflow for Western collector markets.",
   "author": {
     "name": "Local developer"
   },

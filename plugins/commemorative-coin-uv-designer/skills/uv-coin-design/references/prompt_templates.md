@@ -112,7 +112,7 @@ Production constraints:
 - Generate direct CMYK transparent PNG print layers from this plan.
 - Preserve printed decorative borders inside the physical metal border.
 - Exclude physical rim, blank coin edge, bevel, thickness, shadow, lighting, and display background.
-- After background removal, crop the transparent PNG canvas to the actual circular artwork edge. Do not add a transparent reserve and do not shrink or crop away a ring of artwork.
+- After the raw CMYK candidate is approved by the user, remove edge-connected exterior background, crop the transparent PNG canvas to the actual circular artwork edge, and normalize the circle. Do not add a transparent reserve and do not shrink or crop away a ring of artwork.
 - Do not put physical border width, print diameter, or crop math in the AI prompt; enforce trimming locally after generation.
 
 Open assumptions / user confirmations:
@@ -156,7 +156,14 @@ Do not redesign, simplify, beautify, add elements, remove approved elements, cha
 Avoid: physical outer coin border, metal rim, blank coin edge, thick outer metal ring, raised rim, bevel, rim highlight, accidental black rim, accidental pale rim, shadow, external background, white square background, chroma-key edge residue, floating isolated elements on white, missing inner background, missing printed decorative border, white border, white fringe, gray edge haze, elliptical or perspective circle, watermark, labels.
 ```
 
-Authoring check before sending the prompt: the final AI image prompt must not contain the physical border reserve, inner print diameter, factory tolerance, crop math, canvas math, or local alpha mask math. After generation, remove the background, crop the transparent PNG canvas to the actual circular artwork edge, and lock hard circular alpha without cutting away a ring of artwork.
+Authoring check before sending the prompt: the final AI image prompt must not contain the physical border reserve, inner print diameter, factory tolerance, crop math, canvas math, or local alpha mask math.
+
+Candidate gate after generation:
+- The generated image is a raw CMYK candidate, not a production file.
+- Stop for user approval before background removal.
+- Do not remove the background, crop, normalize, write `production/`, write the source manifest, or run CMYK QA until the user explicitly approves the raw candidate image.
+- In plain terms: do not remove the background before user approval.
+- If approved, store it as an approved raw candidate, then remove background, crop the transparent PNG canvas to the actual circular artwork edge, and lock hard circular alpha without cutting away a ring of artwork.
 
 ## Stage 3 White Channel
 

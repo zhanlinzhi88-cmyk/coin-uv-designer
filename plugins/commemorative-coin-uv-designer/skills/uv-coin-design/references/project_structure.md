@@ -8,8 +8,9 @@ project/
   brief/        project metadata, material reading, approved design plan
   concept/      concept notes and selected-plan records
   production/   approved production layers only
-  delivery/     factory notes and handoff package
   qa/           QA reports, capture records, transparency proofs
+  delivery/     factory notes and handoff package
+  series/       ordinary-version-derived variants
 ```
 
 ## Required Source Files
@@ -35,7 +36,44 @@ production/reverse_CMYK_Color_Print_Layer.png
 production/reverse_White_Raised_Relief_Channel.png
 ```
 
-Do not place unapproved candidates in `production/`. Stage temporary candidates outside the product folder until the user confirms them.
+`production/ contains only final postprocessed production layers`. Do not place raw AI outputs, unapproved candidates, approved raw candidates, rejected candidates, screenshots, checkerboard proofs, or background-removal drafts in `production/`.
+
+CMYK candidate storage uses these locations:
+
+```text
+qa/pending_cmyk_user_review_*/       raw candidates waiting for user design approval
+qa/approved_raw_cmyk_*/              user-approved raw candidates before background removal
+qa/rejected_cmyk_*/                  rejected candidates kept only for traceability
+```
+
+Temporary candidates recovered from built-in image generation may first be staged in the OS temp folder. After the user approves the raw candidate image, `capture_builtin_imagegen_outputs.py --approve-candidate` stores it in `qa/approved_raw_cmyk_*`. Only after background removal, actual artwork-edge crop, circle normalization, manifest writing, and CMYK QA may final files be written to the fixed `production/` names.
+
+## Series Variant Folders
+
+Folder-driven series conversion keeps the ordinary version untouched. Each variant is written as a mini project:
+
+```text
+project/
+  series/
+    1-year/
+      brief/
+        project_meta.json
+        approved_design_plan.md
+        series_variant.json
+      production/
+        front_CMYK_Color_Print_Layer.png
+        front_White_Raised_Relief_Channel.png
+        reverse_CMYK_Color_Print_Layer.png
+        reverse_White_Raised_Relief_Channel.png
+        cmyk_source_manifest.json
+      qa/
+        series_variant_qa_report.json
+        series_variant_qa_report.md
+```
+
+If the source project has no white/raised channel, the variant may omit the white-channel PNGs until they are generated or confirmed by the factory. For local-overlay variants, `production/cmyk_source_manifest.json` uses `generation_method: series_local_overlay_from_approved_master`.
+
+The approved variable zone is recorded in `brief/series_variant.json`. QA uses that zone to prove pixels outside the zone stayed unchanged.
 
 ## Geometry
 

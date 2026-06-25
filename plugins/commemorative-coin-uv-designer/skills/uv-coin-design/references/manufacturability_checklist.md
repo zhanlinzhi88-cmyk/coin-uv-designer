@@ -24,6 +24,7 @@ Judge the approved design plan and generated CMYK print layers at the requested 
 - Outside the circular artwork must be transparent; the artwork circle should touch the square canvas bounds with no extra transparent reserve.
 - The CMYK print edge must have no white fringe, black fringe, chroma-key/color-field residue, gray halo, missing background, or semi-transparent feathering.
 - Printed decorative borders inside the physical metal border must remain in CMYK.
+- Remove opaque preview backgrounds with `remove_uv_print_background.py` or an equivalent edge-connected background-removal method before circle normalization.
 - If the AI-generated disk is not mathematically round, use radial normalization as a geometry lock only after background removal and trim-to-artwork-edge crop. If normalization creates objectionable design distortion, regenerate the CMYK source instead of inventing or stretching a new rim.
 - Diagnose dark edges by pixel state: transparent preview background, hidden RGB exposed by hard alpha, intentional dark printed artwork, or actual residue. Do not treat all black-looking preview edges as print defects.
 

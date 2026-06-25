@@ -22,6 +22,8 @@ LAYER_TYPES = ("CMYK_Color_Print_Layer", "White_Raised_Relief_Channel")
 CMYK_ONLY_LAYER_TYPES = ("CMYK_Color_Print_Layer",)
 EXTENSIONS = (".png", ".tif", ".tiff", ".jpg", ".jpeg")
 DIRECT_CMYK_METHOD = "ai_image_generation_from_approved_design_plan"
+SERIES_OVERLAY_METHOD = "series_local_overlay_from_approved_master"
+ACCEPTED_CMYK_METHODS = {DIRECT_CMYK_METHOD, SERIES_OVERLAY_METHOD}
 WHITE_CHANNEL_MODES = {"flat_white_support", "raised_white_build"}
 CMYK_CANVAS_MODES = {"trimmed_to_print_artwork", "full_coin_canvas"}
 PrintGeometry = dict[str, float | str | None]
@@ -343,16 +345,29 @@ def main() -> None:
                 design_plan_file = manifest.get("design_plan_file")
                 source_image = manifest.get("source_image")
                 generation_method = manifest.get("generation_method")
-                if generation_method == DIRECT_CMYK_METHOD:
+                if generation_method in ACCEPTED_CMYK_METHODS:
                     if not isinstance(design_plan_file, str) or not design_plan_file.strip():
-                        errors.append("cmyk_source_manifest.json missing non-empty design_plan_file for direct CMYK workflow.")
+                        errors.append("cmyk_source_manifest.json missing non-empty design_plan_file.")
                     elif not Path(design_plan_file).expanduser().is_file():
                         errors.append(f"cmyk_source_manifest.json design_plan_file is not readable: {design_plan_file}")
                 else:
                     errors.append(
                         "cmyk_source_manifest.json generation_method must be "
-                        f"{DIRECT_CMYK_METHOD}; script crops or cutouts are not final CMYK masters."
+                        f"{DIRECT_CMYK_METHOD} or {SERIES_OVERLAY_METHOD}."
                     )
+                if generation_method == SERIES_OVERLAY_METHOD:
+                    source_project = manifest.get("series_source_project")
+                    variant_text = manifest.get("series_variant_text")
+                    variable_zone = manifest.get("series_variable_zone_px")
+                    source_hashes = manifest.get("series_source_hashes")
+                    if not isinstance(source_project, str) or not Path(source_project).expanduser().is_dir():
+                        errors.append("Series manifest missing readable series_source_project.")
+                    if not isinstance(variant_text, str) or not variant_text.strip():
+                        errors.append("Series manifest missing non-empty series_variant_text.")
+                    if not (isinstance(variable_zone, list) and len(variable_zone) == 4):
+                        errors.append("Series manifest missing four-value series_variable_zone_px.")
+                    if not isinstance(source_hashes, dict) or not source_hashes:
+                        errors.append("Series manifest missing series_source_hashes for ordinary-version immutability check.")
                 if (
                     isinstance(source_image, str)
                     and source_image.strip()
@@ -369,7 +384,10 @@ def main() -> None:
                     errors.append(
                         "cmyk_source_manifest.json white_channel_mode does not match project metadata."
                     )
-                for field in ("front_output", "reverse_output", "generation_method", "prompt_file"):
+                required_manifest_fields = ["front_output", "reverse_output", "generation_method"]
+                if generation_method == DIRECT_CMYK_METHOD:
+                    required_manifest_fields.append("prompt_file")
+                for field in required_manifest_fields:
                     value = manifest.get(field)
                     if not isinstance(value, str) or not value.strip():
                         errors.append(f"cmyk_source_manifest.json missing non-empty {field}.")

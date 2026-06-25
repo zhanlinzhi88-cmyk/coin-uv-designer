@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Capture built-in image generation outputs without polluting product folders.
+"""Capture built-in image generation outputs without polluting production folders.
 
-Generated candidates are staged outside the product folder first. Only a
-user-approved candidate is copied into production/. Rejected candidates are
-deleted.
+Generated candidates are staged outside the product folder first. User-approved
+CMYK candidates are copied into qa/approved_raw_cmyk_* only; production/ is
+reserved for postprocessed transparent, normalized, QA-ready layers. Rejected
+candidates are deleted.
 """
 
 from __future__ import annotations
@@ -52,7 +53,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "List built-in image outputs, stage selected outputs as temporary "
-            "candidates, approve candidates into production, or delete rejected candidates."
+            "candidates, approve raw candidates into QA staging, or delete rejected candidates."
         )
     )
     parser.add_argument("project_folder", help="Path to the UV coin product folder.")
@@ -112,7 +113,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--approve-candidate",
-        help="Candidate manifest to approve. Pair candidates copy into production/; single candidates require --approve-single-to.",
+        help="Candidate manifest to approve. Pair candidates copy into qa/approved_raw_cmyk_*; single candidates require --approve-single-to.",
     )
     parser.add_argument(
         "--approve-single-to",
@@ -129,7 +130,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="Overwrite existing approved production CMYK files when approving.",
+        help="Overwrite existing approved outputs when approving.",
     )
     return parser.parse_args()
 
@@ -345,6 +346,19 @@ def write_capture_manifest(project_dir: Path, data: dict[str, object]) -> Path:
     return manifest_path
 
 
+def approved_raw_dir(project_dir: Path) -> Path:
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    base = project_dir / "qa" / f"approved_raw_cmyk_{stamp}"
+    if not base.exists():
+        return base
+    suffix = 2
+    while True:
+        candidate = project_dir / "qa" / f"approved_raw_cmyk_{stamp}_{suffix}"
+        if not candidate.exists():
+            return candidate
+        suffix += 1
+
+
 def inspect_image(path: Path) -> dict[str, object]:
     with Image.open(path) as image:
         return {
@@ -360,9 +374,9 @@ def approve_pair_candidate(project_dir: Path, manifest_path: Path, data: dict[st
     if not front_candidate.is_file() or not reverse_candidate.is_file():
         raise SystemExit("Candidate images are missing; cannot approve.")
 
-    production_dir = project_dir / "production"
-    front_target = production_dir / FRONT_FINAL
-    reverse_target = production_dir / REVERSE_FINAL
+    raw_dir = approved_raw_dir(project_dir)
+    front_target = raw_dir / "front_CMYK_Color_Print_Layer.approved-raw.png"
+    reverse_target = raw_dir / "reverse_CMYK_Color_Print_Layer.approved-raw.png"
     ensure_targets_available([front_target, reverse_target], force)
     copy_file(front_candidate, front_target, force)
     copy_file(reverse_candidate, reverse_target, force)
@@ -372,17 +386,22 @@ def approve_pair_candidate(project_dir: Path, manifest_path: Path, data: dict[st
         {
             "status": "approved",
             "approved_at": datetime.now().isoformat(timespec="seconds"),
-            "front_output": str(front_target),
-            "reverse_output": str(reverse_target),
-            "candidate_cleanup": "candidate images deleted after approval",
+            "approved_raw_dir": str(raw_dir),
+            "front_approved_raw": str(front_target),
+            "reverse_approved_raw": str(reverse_target),
+            "candidate_cleanup": "candidate images deleted after approved raw staging",
+            "next_step": (
+                "Run remove_uv_print_background.py, normalize_uv_circle_png.py, "
+                "write_cmyk_ai_manifest.py, and qa_uv_layers.py before writing final production layers."
+            ),
         }
     )
     approved.pop("front_candidate", None)
     approved.pop("reverse_candidate", None)
     capture_manifest = write_capture_manifest(project_dir, approved)
     cleanup_candidate_dir(manifest_path, data)
-    print(f"Approved front CMYK: {front_target}")
-    print(f"Approved reverse CMYK: {reverse_target}")
+    print(f"Approved raw front CMYK candidate: {front_target}")
+    print(f"Approved raw reverse CMYK candidate: {reverse_target}")
     print(f"Approved capture manifest: {capture_manifest}")
 
 
@@ -630,7 +649,8 @@ def stage_candidates(args: argparse.Namespace, project_dir: Path, matches: list[
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "approval_rule": (
             "Candidate images are outside the product folder. If rejected, delete them. "
-            "Only approved candidates may be copied into production/."
+            "Only approved raw candidates may be copied into qa/approved_raw_cmyk_*; "
+            "production/ is reserved for postprocessed final layers."
         ),
     }
     manifest_path = staging_dir / "candidate_manifest.json"

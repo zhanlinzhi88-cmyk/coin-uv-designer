@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 
-PROJECT_DIRS = ("reference", "brief", "concept", "production", "delivery", "qa")
+PROJECT_DIRS = ("reference", "brief", "concept", "production", "delivery", "qa", "series")
 
 
 def slugify(value: str) -> str:
@@ -227,12 +227,12 @@ Exact required text:
 
 ## Production Constraints
 
-- Generate direct CMYK transparent PNG print layers from this approved design plan.
+- Generate direct raw CMYK candidate images from this approved design plan.
 - Generate only the printable artwork that belongs inside the physical metal border.
 - Preserve flat printed decorative lines, text rings, star rings, pattern rings, ornaments, and other decorative borders inside the physical metal border.
 - Exclude the physical metal border itself: physical rim, blank coin edge, thick outer metal ring, raised rim, bevel, thickness, shadow, lighting, and display background.
 - Do not create an accidental dark rim, pale rim, shadow rim, or outline that reads as a physical coin edge.
-- After background removal, crop the transparent PNG canvas to the actual circular artwork edge. Do not add a 1 mm transparent reserve and do not shrink or crop away a ring of artwork.
+- Stop for user approval before background removal. After approval, store the approved raw candidate in `qa/approved_raw_cmyk_*`, remove edge-connected background with `scripts/remove_uv_print_background.py`, then crop the transparent PNG canvas to the actual circular artwork edge. Do not add a 1 mm transparent reserve and do not shrink or crop away a ring of artwork.
 - Do not place physical border width, print diameter, or crop math in the AI image prompt; enforce trimming locally after generation.
 
 ## Open Assumptions / User Confirmations
@@ -272,6 +272,10 @@ Exact required text:
 - [ ] White-channel mode is `{args.white_channel_mode}` and the factory notes use the same meaning.
 - [ ] Approved design plan is saved locally as `brief/approved_design_plan.md`.
 - [ ] Direct CMYK prompts are saved in `production/stage2_cmyk_ai_prompt.md` or another recorded prompt file.
+- [ ] Raw CMYK candidate images were shown to the user before background removal, crop, normalization, production write, manifest write, or QA.
+- [ ] Approved raw CMYK candidates are stored in `qa/approved_raw_cmyk_*`; rejected/pending candidates are not in `production/`.
+- [ ] Background removal was performed with `remove_uv_print_background.py` or an equivalent documented method before circle normalization.
+- [ ] `production/` contains only final postprocessed transparent production layers, not raw AI outputs or background-removal drafts.
 - [ ] The approved design plan clearly identifies the physical metal border and any printed decorative border.
 - [ ] For normal 40 mm round coins, the physical metal border is approximately 1 mm and the CMYK print area is approximately 38 mm unless the project/factory says otherwise.
 - [ ] CMYK PNG canvas is trimmed to the actual circular artwork edge; there is no extra transparent reserve around the print artwork.

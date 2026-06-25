@@ -23,6 +23,7 @@ Always separate physical metal border from printed decorative border. The physic
 
 ## Request Routing
 
+- Local folder path plus "series", "series version", "年份", "月份", "1 YEAR", "2 YEAR", month, anniversary, or similar variant request: enter Series Conversion From Folder. Read the existing product folder as the ordinary version, do not ask the user to re-upload finished files, do not overwrite the ordinary version, and continue with `references/series_conversion.md`.
 - New theme, reference image, or rough idea: run Stage 0/1 first and provide exactly three concepts.
 - User selected a concept, supplied a fixed design, or requested production: continue to direct CMYK print layers.
 - Review, diagnosis, or feasibility request: analyze only; do not mutate files or advance stages unless asked.
@@ -58,6 +59,7 @@ Use `references/fast_workflow.md` as the canonical procedure:
 2. Stage 2 - direct CMYK print-layer prompt and generation from the approved design plan and authorized references.
 3. Stage 3 - CMYK print-layer normalization, source manifest, QA, and user approval.
 4. Stage 4 - matching binary white channel if required, final QA, and bilingual factory handoff.
+5. Series Conversion From Folder - read an existing finished ordinary-version project folder, propose a locked variable zone, then create local-overlay series variants without redesigning the whole coin.
 
 ## Stage 0/1 Boundary
 
@@ -67,7 +69,7 @@ Keep user facts, source observations, design inferences, assumptions, and open q
 
 ## Direct CMYK Prompt Rules
 
-CMYK masters must be generated directly from the approved design plan and any authorized reference images. The AI generation prompt describes only the printable circular artwork. Do not mention the physical metal border width, 1 mm reserve, 38 mm print diameter, factory tolerance, or local crop math in the AI prompt. After background removal, crop the transparent PNG to the actual circular artwork edge and lock hard circular alpha; do not shrink the artwork or cut away an outer ring of content.
+CMYK masters must be generated directly from the approved design plan and any authorized reference images. The AI generation prompt describes only the printable circular artwork. Do not mention the physical metal border width, 1 mm reserve, 38 mm print diameter, factory tolerance, or local crop math in the AI prompt. After the raw CMYK candidate is approved by the user, remove edge-connected exterior background, crop the transparent PNG to the actual circular artwork edge, and lock hard circular alpha; do not shrink the artwork or cut away an outer ring of content.
 
 The CMYK generation prompt must explicitly state:
 
@@ -90,11 +92,21 @@ Treat edge defects as artwork defects, not viewer defects. Transparent pixels ma
 
 When diagnosing edge problems, inspect pixels before changing prompts or artwork. Separate four cases: viewer background behind transparent pixels, hidden RGB exposed by hard alpha, a real design-colored outer print area, and an AI source disk that is not round enough for production. If radial normalization creates visible design distortion, compare it with the source and regenerate the CMYK artwork when the tradeoff is unacceptable; do not keep stacking local fixes that invent or warp the outer rim.
 
+## CMYK Candidate Approval Gate
+
+After generating CMYK images, stop at raw candidate review. Show the generated front/reverse CMYK candidate images to the user and ask whether the design image itself is approved. This is mandatory user approval before background removal.
+
+Do not remove background, crop, normalize to a circle, write `production/` files, run CMYK QA, generate the white/relief channel, or hand off factory files until the user explicitly approves the CMYK candidate image.
+
+Do not approve a candidate into `production/`, do not run `capture_builtin_imagegen_outputs.py --approve-candidate`, and do not copy raw generated images to production before the user says the image is approved. Stage raw generated images only as candidates in the OS temporary candidate folder or a `qa/pending_cmyk_user_review_*` folder.
+
+If the user rejects the candidate, keep or move the candidate to a rejected/pending record and regenerate from a corrected prompt. If the user approves, record it as an approved raw candidate in `qa/approved_raw_cmyk_*`, then proceed with `remove_uv_print_background.py`, actual circular artwork crop, hard alpha, source manifest, and `qa_uv_layers.py --stage cmyk --strict-png`.
+
 ## Source and Candidate Handling
 
 The source lock for direct CMYK is `brief/approved_design_plan.md` plus the exact prompt saved in `production/stage2_cmyk_ai_prompt.md`. If authorized reference images are used, record them in `production/cmyk_source_manifest.json`.
 
-Unapproved generated images must not be retained in the product folder. Before built-in image generation, record the current timestamp. After generation, use `scripts/capture_builtin_imagegen_outputs.py <project-folder> --after <timestamp>` to list or recover PNGs from local Codex records. Stage selected outputs in the OS temporary candidate folder. If rejected or defective, delete them with `--reject-candidate`. Only after user confirmation may `--approve-candidate` copy a front/reverse CMYK pair into `production/`.
+Unapproved generated images must not be retained as production files. Before built-in image generation, record the current timestamp. After generation, use `scripts/capture_builtin_imagegen_outputs.py <project-folder> --after <timestamp>` to list or recover PNGs from local Codex records. Stage selected outputs in the OS temporary candidate folder or `qa/pending_cmyk_user_review_*`. Show those raw candidate images to the user before background removal. If rejected or defective, delete them with `--reject-candidate` or move them to `qa/rejected_cmyk_*`. Only after explicit user confirmation may `--approve-candidate` copy a front/reverse CMYK pair into `qa/approved_raw_cmyk_*`. Then run background removal, circle normalization, manifest writing, and QA before writing final files to `production/`.
 
 Transparent PNGs may appear on black, white, or checkerboard backgrounds depending on the viewer. Do not judge transparency from chat display alone. Show proof images when useful, and always run `scripts/qa_uv_layers.py <project-folder> --stage cmyk --strict-png` before asking for CMYK approval.
 
@@ -108,9 +120,9 @@ python scripts/init_uv_coin_project.py "project-name"
 
 Use `--root` when the user wants a specific local folder. Product project folders are not part of the plugin Git repository.
 
-After the user selects a proposal, save the approved design plan in `brief/approved_design_plan.md`. Then generate direct CMYK print layers and save the exact prompts in `production/stage2_cmyk_ai_prompt.md`.
+After the user selects a proposal, save the approved design plan in `brief/approved_design_plan.md`. Then generate direct CMYK raw candidate images and save the exact prompts in `production/stage2_cmyk_ai_prompt.md`.
 
-After the AI-generated CMYK masters are saved, write the source manifest:
+After the user approves the raw candidate images, remove background with `scripts/remove_uv_print_background.py`, normalize the approved raw candidate into final transparent round production PNGs with `scripts/normalize_uv_circle_png.py`, then write the source manifest:
 
 ```bash
 python scripts/write_cmyk_ai_manifest.py <project> --design-plan-file <project>/brief/approved_design_plan.md --front-output <project>/production/front_CMYK_Color_Print_Layer.png --reverse-output <project>/production/reverse_CMYK_Color_Print_Layer.png --prompt-file <project>/production/stage2_cmyk_ai_prompt.md
@@ -130,6 +142,25 @@ python scripts/generate_white_relief_channel.py <project>/production/reverse_CMY
 ```
 
 Use `raised_white_build` only when the project metadata declares raised/built-up ink. Use `make_white_channel_template.py` only for blank manual drafting.
+
+## Series Versions From Existing Folders
+
+When the user provides a finished product folder and asks for a series version, treat that folder as the read-only ordinary-version master. First inspect the standard project structure with:
+
+```bash
+python scripts/inspect_series_source.py <project-folder>
+```
+
+Prefer `brief/project_meta.json`, `brief/approved_design_plan.md`, and the approved files in `production/`. If the standard files are missing, scan candidate PNGs and ask the user to confirm front/reverse mapping before generating variants.
+
+Do not redraw the complete CMYK image for routine year/month variants. Propose two or three variable-zone options, get confirmation, then render the approved text as a local overlay:
+
+```bash
+python scripts/render_series_variant.py <project-folder> --variant "1 YEAR" --side reverse --bbox-pct 0.34,0.66,0.66,0.74
+python scripts/validate_series_variants.py <project-folder> <project-folder>/series/1-year
+```
+
+Series outputs live in `series/<variant>/production/`. CMYK only changes inside the approved variable zone. If a white/raised channel exists, update only the matching variable text region. If no suitable zone exists without covering main symbols, original text, decoration, or readable hierarchy, stop and propose creating a lightly adjusted series master before batch variants.
 
 ## Production Rules
 

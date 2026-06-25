@@ -2,4 +2,4 @@ interface:
   display_name: "UV Coin Design"
   short_description: "Design market-ready collector coins for Western mints."
   brand_color: "#245C73"
-  default_prompt: "Use $uv-coin-design, execute its mandatory workflow bootstrap, read references/fast_workflow.md before stage work, then route this request to the correct stage and produce collector-grade, market-ready, factory-feasible commemorative coin work."
+  default_prompt: "Use $uv-coin-design, execute its mandatory workflow bootstrap, read references/fast_workflow.md before stage work, obey the CMYK candidate approval gate, then route this request to the correct stage. For folder paths with series/year/month needs, use Series Conversion From Folder. Produce collector-grade, market-ready, factory-feasible commemorative coin work."

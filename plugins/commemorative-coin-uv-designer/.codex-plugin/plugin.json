@@ -16,6 +16,6 @@
       "Interactive",
       "Write"
     ],
-    "defaultPrompt": "Use $uv-coin-design, execute its mandatory workflow bootstrap, read references/fast_workflow.md before stage work, then route the request to the correct design stage and produce collector-grade, market-ready, factory-feasible commemorative coin work."
+    "defaultPrompt": "Use $uv-coin-design, execute its mandatory workflow bootstrap, read references/fast_workflow.md before stage work, obey the CMYK candidate approval gate, then route the request to the correct design stage. For folder paths with series/year/month needs, use Series Conversion From Folder. Produce collector-grade, market-ready, factory-feasible commemorative coin work."
   }
 }

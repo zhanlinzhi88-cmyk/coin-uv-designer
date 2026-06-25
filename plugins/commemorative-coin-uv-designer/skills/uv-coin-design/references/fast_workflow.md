@@ -2,6 +2,18 @@
 
 This is the canonical production path. The workflow creates CMYK print artwork directly from the approved design plan.
 
+## Mandatory Stage Reference Map
+
+After `SKILL.md` loads, this file is mandatory for every design, production, QA, package, and handoff request. Determine the stage first, then read the matching references before acting:
+
+| Stage | User situation | Required references and scripts |
+| --- | --- | --- |
+| Stage 0/1 | New material, reference image, rough idea, concept planning, or feasibility | `references/prompt_templates.md` for material reading and concept proposal templates; `references/uv_color_risk_table.md` when judging UV color feasibility |
+| Stage 2/3 | Selected concept, CMYK prompt, print PNG generation, background removal, normalization, print QA, or CMYK approval | `references/prompt_templates.md` for the direct CMYK template; `references/manufacturability_checklist.md`; relevant script help for `scripts/normalize_uv_circle_png.py`, `scripts/write_cmyk_ai_manifest.py`, and `scripts/qa_uv_layers.py` |
+| Stage 4 | White/raised channel, final four-layer QA, factory package, or bilingual handoff | `references/factory_delivery.md`; `references/manufacturability_checklist.md`; relevant script help for `scripts/generate_white_relief_channel.py`, `scripts/make_white_channel_template.py`, and `scripts/qa_uv_layers.py` |
+
+If any required reference file or script is missing, stop and report the missing path. Do not continue from memory or only from `SKILL.md`.
+
 ## Stage 0: Material Reading
 
 When the user provides source material, first extract usable design information instead of generating images.

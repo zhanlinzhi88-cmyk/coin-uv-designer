@@ -1,9 +1,15 @@
 ---
 name: uv-coin-design
-description: Senior international design and production workflow for collector-grade commemorative coins, medals, shaped coins, UV color coins, high-relief coins, CMYK artwork, white or raised channels, market positioning, reference-image risk review, factory handoff, and QA. Use when Codex needs to research, create, revise, review, package, or validate front-and-reverse coin artwork for European and North American collector markets.
+description: Use when designing, reviewing, producing, QAing, packaging, or handing off UV/CMYK commemorative coins, medals, collector-market coin concepts, print layers, white or raised channels, or factory-ready coin artwork.
 ---
 
 # UV Coin Design
+
+## Mandatory Workflow Bootstrap
+
+This skill is the single entrypoint for the whole commemorative coin workflow. After reading this `SKILL.md`, always read `references/fast_workflow.md` before doing coin design, production, QA, packaging, or handoff work, unless the user is only asking about plugin installation, sync, or internal plugin files.
+
+Use `references/fast_workflow.md` to identify the current stage and its required reference files. Then read those stage-specific references before acting. Do not answer from `SKILL.md` alone, do not skip the stage map, and do not reconstruct missing references from memory. If a required reference file or script is missing, stop and report the missing file.
 
 ## Operating Contract
 

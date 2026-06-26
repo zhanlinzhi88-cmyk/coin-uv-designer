@@ -37,7 +37,8 @@ Always separate physical metal border from printed decorative border. The physic
 - Flag unlicensed brands, characters, art, portraits, landmarks, coats of arms, institutional marks, official symbols, and culturally sensitive content before ideation.
 - Verify current sources when a recommendation depends on current market trends, pricing, competitors, law, or standards; distinguish evidence from inference.
 - Plan both sides unless the user requests one side only.
-- Treat modern UV CMYK as capable of fine image detail. Feasibility judgments should focus on hierarchy, contrast, actual-size readability, color risk, and white/raised-channel selectivity, not a blanket claim that UV cannot print detail.
+- UV fine detail requires visual control. Do not assume UV prints tiny detail extremely well. Keep useful CMYK detail only when detail density, contrast, stroke separation, and 40 mm readability are controlled; simplify or enlarge details that become visual noise.
+- For dark designs, large black areas must use lower saturation, lifted shadows, separated midtones, and visible texture. Avoid fully saturated, crushed black fields that print as one heavy dead-black mass and bury relief-like detail.
 
 ## Production Invariants
 
@@ -80,6 +81,8 @@ The CMYK generation prompt must explicitly state:
 - Include only the printable artwork that belongs inside the coin's physical metal border.
 - Do not include the physical metal border itself: no metal rim, coin blank edge, thick outer metal ring, raised rim, bevel, thickness, shadow, lighting, display background, crop guide, trim line, watermark, halo, or white fringe.
 - Do not create an accidental dark rim, pale rim, shadow rim, or outline that reads as a physical coin edge.
+- UV fine detail requires visual control: manage detail density, preserve readable contrast, and protect 40 mm readability instead of filling every area with micro-texture.
+- For large black areas or dark backgrounds, specify lower saturation, lifted shadows, retained surface texture, and separated midtones so UV printing does not collapse the area into flat black.
 - Preserve flat printed decorative content inside the omitted metal border, including decorative lines, text rings, pattern rings, star rings, bead rings, ornamental rings, laurel/wheat ornaments, orbit lines, rays, frames, textures, and approved UV accents.
 - State that those decorative elements are flat CMYK print artwork, not metal border, raised rim, bevel, coin edge, or 3D frame.
 - High fidelity to the approved design plan and authorized reference roles; no redesign, simplification, extra elements, or text changes during generation.

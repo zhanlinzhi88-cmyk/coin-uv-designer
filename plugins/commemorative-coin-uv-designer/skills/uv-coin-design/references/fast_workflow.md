@@ -27,7 +27,7 @@ Output:
 - Core elements, supporting elements, candidate text, motifs, style, palette, and risks.
 - 40 mm viewing hierarchy and UV color feasibility.
 
-Modern UV can reproduce fine CMYK detail. Feasibility judgment is about hierarchy, contrast, text size, color risk, and white/raised-channel selectivity, not a blanket rejection of detail.
+UV fine detail requires visual control. Feasibility judgment is about hierarchy, contrast, text size, detail density, color risk, 40 mm readability, and white/raised-channel selectivity, not a blanket rejection of all detail or a claim that unlimited micro-detail will print clearly. For dark concepts, large black areas need lower saturation, lifted shadows, separated midtones, and visible texture so the print does not become a single heavy black mass.
 
 ## Stage 1: Three Concepts
 
@@ -64,6 +64,8 @@ The CMYK prompt must state:
 - Do not include the physical metal border itself: no coin rim, coin blank edge, thick outer metal ring, raised rim, bevel, thickness, cast shadow, lighting, display background, crop guide, trim line, watermark, white fringe, chroma-key residue, or color-field residue.
 - Preserve flat printed decorative content inside the omitted metal border: decorative lines, bead rings, text rings, text bands, pattern bands, star rings, rays, inner frames, texture borders, laurel/wheat ornaments, orbit lines, circular motifs, and approved UV accents.
 - State that these decorative elements are flat CMYK print artwork, not metal border, raised rim, bevel, coin edge, or 3D frame.
+- UV fine detail requires visual control: manage detail density, keep readable contrast, and protect 40 mm readability rather than packing the surface with micro-lines.
+- For large black areas or dark backgrounds, request lower saturation, lifted shadows, retained texture, and separated midtones; do not ask for crushed solid black fields.
 - High fidelity to the approved design plan and authorized reference roles.
 
 Do not include physical metal border width, 1 mm reserve, 38 mm print diameter, factory tolerance, or local crop math in the AI prompt. For normal 40 mm round coins, enforce this geometry only after the raw CMYK candidate is approved:

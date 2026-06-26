@@ -31,7 +31,7 @@ Extract:
 - Core visual elements, supporting elements, symbols, ornaments, text candidates, and motifs.
 - Visual era, engraving/rendering style, lighting mood, palette, composition language, ornament style, and collector-market feeling.
 - Obverse opportunities and reverse opportunities.
-- Detail hierarchy and viewing readability for the target size, especially 40 mm. Assume modern UV can reproduce fine CMYK image detail; judge hierarchy, contrast, and later white/raised-channel selectivity rather than rejecting detail by default.
+- Detail hierarchy and viewing readability for the target size, especially 40 mm. UV fine detail requires visual control: judge detail density, contrast, stroke separation, 40 mm readability, and later white/raised-channel selectivity instead of rejecting all detail or keeping unlimited micro-detail.
 - UV color feasibility on the chosen metal base.
 - Copyright, portrait, brand, official emblem, religious, political, military, and cultural risks.
 
@@ -112,6 +112,8 @@ Production constraints:
 - Generate direct CMYK transparent PNG print layers from this plan.
 - Preserve printed decorative borders inside the physical metal border.
 - Exclude physical rim, blank coin edge, bevel, thickness, shadow, lighting, and display background.
+- UV fine detail requires visual control; preserve only useful CMYK detail whose detail density, contrast, and 40 mm readability remain clear.
+- For large black areas or dark backgrounds, use lower saturation, lifted shadows, separated midtones, and visible texture instead of crushed solid black.
 - After the raw CMYK candidate is approved by the user, remove edge-connected exterior background, crop the transparent PNG canvas to the actual circular artwork edge, and normalize the circle. Do not add a transparent reserve and do not shrink or crop away a ring of artwork.
 - Do not put physical border width, print diameter, or crop math in the AI prompt; enforce trimming locally after generation.
 
@@ -144,6 +146,8 @@ Design content:
 Front/reverse side: <paste the approved side design>.
 Exact text, if any: <verbatim text or "none">.
 Color and texture: <approved palette, engraving texture, background field>.
+Fine-detail handling: UV fine detail requires visual control; manage detail density, readable contrast, stroke separation, and 40 mm readability instead of filling the print with uncontrolled micro-texture.
+Dark-area handling: if the side contains large black areas, use lower saturation, lifted shadows, separated midtones, and visible surface texture so UV print does not become flat dead black.
 Printed decorative borders: <rings/bands/ornaments that must remain in CMYK>.
 
 Important border distinction:

@@ -1,12 +1,13 @@
 # UV Color Risk Table
 
-Use this table when judging feasibility for UV printing on metal. Modern UV can reproduce fine CMYK image detail; these risks are about color shift, metal-base contrast, viewing readability, and white/raised-channel selectivity, not a blanket inability to print detailed artwork.
+Use this table when judging feasibility for UV printing on metal. UV fine detail requires visual control; judge detail density, contrast, metal-base influence, 40 mm readability, and white/raised-channel selectivity instead of assuming tiny detail prints extremely well.
 
 Preserve collector-grade CMYK detail by default. UV risk is primarily about color, opacity, substrate influence, and white support. Apply stronger simplification only to physical relief, `raised_white_build`, unreadable text, or details proven unstable by a factory test.
 
 | Color or effect | Risk | Production guidance |
 | --- | --- | --- |
-| Dark navy, black-blue, night sky | High | Raise midtones, increase contrast, avoid large muddy dark areas, use selective white support for main focal areas. |
+| Dark navy, black-blue, night sky | High | For large black areas, use lower saturation, lifted shadows, separated midtones, and visible texture; avoid crushed solid black or muddy dark fields. Use selective white support for main focal areas. |
+| Large black areas, deep shadow fields | High | Lower saturation and lift shadows so UV print keeps texture and does not collapse into one dead-black mass. Preserve highlight structure and midtone separation around the main subject. |
 | High saturation blue or cyan | Medium | Check metal base influence; add white support under key luminous areas. |
 | Emerald, teal, green glow | Medium | Avoid thin low-contrast gradients; use white support for gemstones and glow centers. |
 | Saturated red | Medium | Can shift on warm metal; keep highlights clean and avoid dark red shadows. |

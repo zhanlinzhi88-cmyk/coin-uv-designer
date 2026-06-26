@@ -151,6 +151,64 @@ def validate_project_structure(errors: list[str]) -> None:
         require(phrase in text, f"project_structure.md missing candidate storage phrase: {phrase}", errors)
 
 
+def validate_uv_print_detail_and_dark_color_rules(errors: list[str]) -> None:
+    files_and_phrases = {
+        "SKILL.md": [
+            "UV fine detail requires visual control",
+            "detail density",
+            "40 mm readability",
+            "large black areas",
+            "lower saturation",
+            "lifted shadows",
+        ],
+        "references/fast_workflow.md": [
+            "UV fine detail requires visual control",
+            "detail density",
+            "40 mm readability",
+            "large black areas",
+            "lower saturation",
+            "lifted shadows",
+        ],
+        "references/prompt_templates.md": [
+            "UV fine detail requires visual control",
+            "detail density",
+            "40 mm readability",
+            "large black areas",
+            "lower saturation",
+            "lifted shadows",
+        ],
+        "references/manufacturability_checklist.md": [
+            "UV fine detail requires visual control",
+            "detail density",
+            "40 mm readability",
+            "large black areas",
+            "lower saturation",
+            "lifted shadows",
+        ],
+        "references/uv_color_risk_table.md": [
+            "UV fine detail requires visual control",
+            "detail density",
+            "40 mm readability",
+            "large black areas",
+            "lower saturation",
+            "lifted shadows",
+        ],
+    }
+    for relative, phrases in files_and_phrases.items():
+        path = SKILL_DIR / relative
+        require(path.is_file(), f"Missing UV print rule file: {relative}", errors)
+        if not path.is_file():
+            continue
+        text = read_text(path)
+        require(
+            "UV detail is feasible" not in text,
+            f"{relative} must not claim UV detail is broadly feasible without visual-control limits.",
+            errors,
+        )
+        for phrase in phrases:
+            require(phrase in text, f"{relative} missing UV detail/dark-color phrase: {phrase}", errors)
+
+
 def validate_series_conversion_reference(errors: list[str]) -> None:
     reference_path = SKILL_DIR / "references" / "series_conversion.md"
     require(reference_path.is_file(), f"Missing series conversion reference: {reference_path}", errors)
@@ -247,6 +305,7 @@ def main() -> None:
     validate_fast_workflow(errors)
     validate_prompt_templates(errors)
     validate_project_structure(errors)
+    validate_uv_print_detail_and_dark_color_rules(errors)
     validate_series_conversion_reference(errors)
     validate_required_files(errors)
     validate_script_contracts(errors)

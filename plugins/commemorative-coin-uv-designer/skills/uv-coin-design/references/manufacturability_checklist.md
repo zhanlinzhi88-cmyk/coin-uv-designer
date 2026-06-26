@@ -17,6 +17,8 @@ Judge the approved design plan and generated CMYK print layers at the requested 
 - Keep text, major silhouettes, thin appendages, and physical relief gaps visibly distinct.
 - Preserve fine CMYK texture, natural gradients, painterly modeling, and secondary detail when they remain coherent.
 - Simplify only visible noise, muddy color, unreadable text, merged physical relief, unstable raised structures, or repeating patterns that collapse.
+- UV fine detail requires visual control: keep collector-grade CMYK detail only when detail density, contrast, readable separation, and 40 mm readability remain clear.
+- For large black areas, require lower saturation, lifted shadows, separated midtones, and visible texture. Reject crushed solid black fields when they hide the subject, printed relief illusion, or decorative detail.
 
 ## 3. CMYK Print Geometry
 

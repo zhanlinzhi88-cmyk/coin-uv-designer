@@ -232,6 +232,8 @@ Exact required text:
 - Preserve flat printed decorative lines, text rings, star rings, pattern rings, ornaments, and other decorative borders inside the physical metal border.
 - Exclude the physical metal border itself: physical rim, blank coin edge, thick outer metal ring, raised rim, bevel, thickness, shadow, lighting, and display background.
 - Do not create an accidental dark rim, pale rim, shadow rim, or outline that reads as a physical coin edge.
+- UV fine detail requires visual control; preserve detail only when detail density, contrast, stroke separation, and 40 mm readability are controlled.
+- For large black areas, use lower saturation, lifted shadows, separated midtones, and visible texture instead of crushed solid black.
 - Stop for user approval before background removal. After approval, store the approved raw candidate in `qa/approved_raw_cmyk_*`, remove edge-connected background with `scripts/remove_uv_print_background.py`, then crop the transparent PNG canvas to the actual circular artwork edge. Do not add a 1 mm transparent reserve and do not shrink or crop away a ring of artwork.
 - Do not place physical border width, print diameter, or crop math in the AI image prompt; enforce trimming locally after generation.
 
@@ -284,6 +286,8 @@ Exact required text:
 - [ ] Stage 2 CMYK QA passed with `qa_uv_layers.py <project-folder> --stage cmyk --strict-png`.
 - [ ] CMYK layers are PNG files on 1:1 square canvases with centered true circular alpha touching the canvas edge.
 - [ ] CMYK artwork is full-bleed to the printed artwork edge after background removal and trimming.
+- [ ] Fine CMYK UV detail was preserved where it remains readable at actual size; detail was simplified only when it collapses into noise.
+- [ ] Large black areas use lower saturation, lifted shadows, separated midtones, and visible texture rather than crushed solid black.
 - [ ] Printed decorative borders, text bands, pattern bands, rays, inner frames, and texture borders inside the physical metal border are preserved in CMYK.
 - [ ] CMYK layers have no white border, white exterior, white fringe, chroma-key/color-field residue, gray halo, missing background near trim, perspective ellipse, or semi-transparent feathered edge.
 - [ ] Dark/pale edge issues were diagnosed by alpha and RGB pixels before changing artwork: viewer background, hidden RGB, real printed design, or actual residue.

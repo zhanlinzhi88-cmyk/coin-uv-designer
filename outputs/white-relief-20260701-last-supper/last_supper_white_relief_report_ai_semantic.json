@@ -1,0 +1,24 @@
+{
+  "method": "ai_relief_linework_aligned_to_cmyk_canvas",
+  "ai_linework": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_ai_semantic_relief_raw.png",
+  "cmyk_layer": "C:\\Users\\13533687462\\AppData\\Local\\Temp\\codex-clipboard-5a23e9b8-25f9-4098-b6dc-069572d02834.png",
+  "output": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_channel_ai_semantic.png",
+  "overlay_proof": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_overlay_ai_semantic.png",
+  "size": [
+    1244,
+    1244
+  ],
+  "mode": "L",
+  "values": [
+    0,
+    255
+  ],
+  "threshold": 132,
+  "exclude_outer_radius_ratio": 1.0,
+  "min_component_pixels": 12,
+  "visible_pixels": 1215240,
+  "white_pixels": 202651,
+  "coverage_inside_print_area": 0.1667580066488924,
+  "same_canvas_as_cmyk": true,
+  "center_source": "cmyk_canvas_center"
+}

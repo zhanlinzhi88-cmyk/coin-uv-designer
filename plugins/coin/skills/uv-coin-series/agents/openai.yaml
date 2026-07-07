@@ -1,0 +1,5 @@
+interface:
+  display_name: "UV Coin Series"
+  short_description: "Create series coin variants."
+  brand_color: "#245C73"
+  default_prompt: "Use $uv-coin-series when converting a finished ordinary coin folder into year/month/anniversary or membership variants."

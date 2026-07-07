@@ -1,0 +1,5 @@
+interface:
+  display_name: "UV Coin White Relief"
+  short_description: "Generate Gemini-default white relief channels and QA them."
+  brand_color: "#245C73"
+  default_prompt: "Use $uv-coin-white-relief after CMYK print approval. Follow the intent-first rule for raised relief: read production/white_relief_intent_manifest.json, generate a Gemini same-canvas semantic mask from the approved CMYK source pixels and approved object intent by default, then run binary cleanup, CMYK-alpha clipping, optional --remove-outer-line-band cleanup, overlay proof, user approval, production copy, and full QA. Use local same-canvas semantic redraw only as fallback or when explicitly requested. Do not use blind global edge extraction as a production mask."

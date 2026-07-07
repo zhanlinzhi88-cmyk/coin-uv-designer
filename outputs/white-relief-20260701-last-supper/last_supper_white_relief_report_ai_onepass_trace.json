@@ -1,0 +1,31 @@
+{
+  "method": "ai_relief_linework_aligned_to_cmyk_canvas",
+  "ai_linework": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_ai_onepass_trace_raw.png",
+  "cmyk_layer": "C:\\Users\\13533687462\\AppData\\Local\\Temp\\codex-clipboard-5a23e9b8-25f9-4098-b6dc-069572d02834.png",
+  "output": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_channel_ai_onepass_trace.png",
+  "overlay_proof": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_overlay_ai_onepass_trace.png",
+  "size": [
+    1244,
+    1244
+  ],
+  "mode": "L",
+  "values": [
+    0,
+    255
+  ],
+  "threshold": 132,
+  "exclude_outer_radius_ratio": 1.0,
+  "min_component_pixels": 12,
+  "visible_pixels": 1215240,
+  "white_pixels": 147014,
+  "coverage_inside_print_area": 0.12097528060300845,
+  "same_canvas_as_cmyk": true,
+  "center_source": "cmyk_canvas_center",
+  "review_sheet": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_ai_onepass_trace_review_sheet.png",
+  "qa_values": [
+    0,
+    255
+  ],
+  "outside_transparent_area_white_pixels": 0,
+  "one_pass_trace_prompt_strategy": "single AI semantic trace over locked source underlay, then local same-canvas binary alignment"
+}

@@ -1,0 +1,32 @@
+{
+  "method": "final_white_relief_channel_from_ai_area_mask_with_outer_line_removed",
+  "source_cmyk_layer": "C:\\Users\\13533687462\\AppData\\Local\\Temp\\codex-clipboard-5a23e9b8-25f9-4098-b6dc-069572d02834.png",
+  "input_area_mask": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_channel_ai_onepass_area_mask.png",
+  "output_white_relief_channel": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_White_Raised_Relief_Channel.png",
+  "overlay_proof": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_White_Raised_Relief_Channel_overlay_proof.png",
+  "removed_outer_line_proof": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_White_Raised_Relief_Channel_outer_line_removed_proof.png",
+  "review_sheet": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_White_Raised_Relief_Channel_final_review_sheet.png",
+  "canvas_px": [
+    1244,
+    1244
+  ],
+  "mode": "L",
+  "values": [
+    0,
+    255
+  ],
+  "same_canvas_as_source": true,
+  "same_center_as_source": true,
+  "removed_outer_line_radius_px": [
+    616.5,
+    622.5
+  ],
+  "removed_outer_line_white_pixels": 8247,
+  "outside_transparent_area_white_pixels": 0,
+  "previous_white_pixels": 303408,
+  "final_white_pixels": 295161,
+  "visible_pixels": 1215240,
+  "previous_coverage_inside_print_area": 0.24966920114545274,
+  "final_coverage_inside_print_area": 0.2428828873308976,
+  "channel_meaning": "white=raised white ink stacking; black=no white ink"
+}

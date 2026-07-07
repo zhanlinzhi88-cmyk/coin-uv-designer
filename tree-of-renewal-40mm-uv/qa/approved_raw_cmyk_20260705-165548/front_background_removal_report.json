@@ -1,0 +1,22 @@
+{
+  "method": "edge_flood_corner_samples",
+  "size": [
+    1254,
+    1254
+  ],
+  "corner_sample_size": 12,
+  "tolerance": 34,
+  "corner_color_count": 181,
+  "removed_pixel_count": 482574,
+  "alpha_extrema": [
+    0,
+    255
+  ],
+  "alpha_bbox": [
+    40,
+    33,
+    1211,
+    1218
+  ],
+  "output": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\qa\\approved_raw_cmyk_20260705-165548\\front_CMYK_Color_Print_Layer.background-removed.png"
+}

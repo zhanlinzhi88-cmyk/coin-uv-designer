@@ -1,0 +1,64 @@
+{
+  "method": "ai_semantic_3layer_relief_composition",
+  "source": "C:\\Users\\13533687462\\AppData\\Local\\Temp\\codex-clipboard-5a23e9b8-25f9-4098-b6dc-069572d02834.png",
+  "output": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_channel_ai_semantic_3layer_composed.png",
+  "overlay_proof": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_overlay_ai_semantic_3layer_composed.png",
+  "layer_color_overlay": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_overlay_ai_semantic_3layer_colors.png",
+  "review_sheet": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_ai_semantic_3layer_review_sheet.png",
+  "size": [
+    1244,
+    1244
+  ],
+  "mode": "L",
+  "values": [
+    0,
+    255
+  ],
+  "same_canvas_as_source": true,
+  "same_center_as_source": true,
+  "outside_transparent_area_white_pixels": 0,
+  "visible_pixels": 1215240,
+  "white_pixels": 262848,
+  "white_coverage_inside_print_area": 0.2162930779105362,
+  "layers": [
+    {
+      "name": "subject_outer_contours",
+      "path": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\ai-semantic-layers\\layer1_subject_outer_contours_channel.png",
+      "white_pixels": 101601,
+      "coverage_inside_print_area": 0.08360570751456503,
+      "values": [
+        0,
+        255
+      ],
+      "outside_transparent_area_white_pixels": 0
+    },
+    {
+      "name": "people_internal_texture",
+      "path": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\ai-semantic-layers\\layer2_people_internal_texture_channel.png",
+      "white_pixels": 76732,
+      "coverage_inside_print_area": 0.06314143708238702,
+      "values": [
+        0,
+        255
+      ],
+      "outside_transparent_area_white_pixels": 0
+    },
+    {
+      "name": "objects_arch_ornaments",
+      "path": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\ai-semantic-layers\\layer3_objects_arch_ornaments_channel.png",
+      "white_pixels": 143882,
+      "coverage_inside_print_area": 0.11839801191534183,
+      "values": [
+        0,
+        255
+      ],
+      "outside_transparent_area_white_pixels": 0
+    }
+  ],
+  "notes": [
+    "Layer 1: subject and object outer contours.",
+    "Layer 2: internal person relief texture.",
+    "Layer 3: objects, architecture, tablecloth, and outer ornament relief texture.",
+    "White pixels mean raised white-ink stacking; black pixels mean no white ink."
+  ]
+}

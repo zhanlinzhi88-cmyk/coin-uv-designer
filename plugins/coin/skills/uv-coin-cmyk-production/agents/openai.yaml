@@ -1,0 +1,5 @@
+interface:
+  display_name: "UV Coin CMYK Production"
+  short_description: "Postprocess approved CMYK candidates into print-ready layers."
+  brand_color: "#245C73"
+  default_prompt: "Use $uv-coin-cmyk-production after raw candidate approval for background removal, true-circle calibration, narrow outer-line cleanup, explicitly approved destructive ring/band removal, and CMYK print-art QA only. Treat ambiguous 裁环/去外环 conservatively: ask whether only the outermost thin line should be cropped, and preserve approved printed decorative rings unless the user explicitly approves destructive band removal."

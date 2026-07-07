@@ -1,0 +1,65 @@
+{
+  "design_plan_file": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\brief\\approved_design_plan.md",
+  "source_image": null,
+  "source_rule": "CMYK masters must be AI-generated or AI-edited from the approved design plan. Authorized reference images may be used only in their declared roles.",
+  "generation_method": "ai_image_generation_from_approved_design_plan",
+  "geometry_mode": "circular_uv",
+  "cmyk_canvas_mode": "trimmed_to_print_artwork",
+  "white_channel_mode": "flat_white_support",
+  "generation_tool": "built-in image_gen",
+  "prompt_file": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\production\\stage2_cmyk_ai_prompt.md",
+  "front_reference_source": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\reference\\style_front_life_tree_butterflies.png",
+  "reverse_reference_source": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\reference\\style_reverse_serenity_text.png",
+  "reference_source_rule": "Reference sources may be used to guide front/reverse CMYK generation. They are not final CMYK masters.",
+  "confirmation_note": "Raw candidate pair approved by user on 2026-07-05; front outermost edge line cropped while preserving decorative ring details.",
+  "front_output": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\production\\front_CMYK_Color_Print_Layer.png",
+  "reverse_output": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\production\\reverse_CMYK_Color_Print_Layer.png",
+  "canvas_size": [
+    1254,
+    1254
+  ],
+  "file_format": "PNG",
+  "canvas_rule": "1:1 square canvas",
+  "print_area_rule": "perfect centered circular print artwork with transparent pixels outside the circle; crop to artwork edge when cmyk_canvas_mode=trimmed_to_print_artwork; no white border",
+  "normalization_method": "Edge-connected chroma-key background removal; front outermost edge-line crop by 10 px radial alpha adjustment; trim-to-artwork-edge radial-warp circular normalization; hard binary circular alpha; unified 1254x1254 canvas.",
+  "alpha_rule": "binary alpha only: 0 outside the circle, 255 inside the circle",
+  "front_output_info": {
+    "size": [
+      1254,
+      1254
+    ],
+    "format": "PNG",
+    "mode": "RGBA",
+    "alpha_values": [
+      0,
+      255
+    ],
+    "corner_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "center_alpha": 255
+  },
+  "reverse_output_info": {
+    "size": [
+      1254,
+      1254
+    ],
+    "format": "PNG",
+    "mode": "RGBA",
+    "alpha_values": [
+      0,
+      255
+    ],
+    "corner_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "center_alpha": 255
+  },
+  "created_at": "2026-07-05T17:11:14"
+}

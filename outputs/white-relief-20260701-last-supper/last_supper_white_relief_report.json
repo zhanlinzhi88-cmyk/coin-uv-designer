@@ -1,0 +1,27 @@
+{
+  "source": "C:\\Users\\13533687462\\AppData\\Local\\Temp\\codex-clipboard-5a23e9b8-25f9-4098-b6dc-069572d02834.png",
+  "white_relief_channel": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_channel.png",
+  "overlay_proof": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_overlay.png",
+  "canvas_px": [
+    1244,
+    1244
+  ],
+  "mode": "raised_white_build",
+  "channel_format": "PNG L binary black/white",
+  "values": [
+    0,
+    255
+  ],
+  "same_canvas_as_source": true,
+  "same_center_as_source": true,
+  "outside_transparent_area_white_pixels": 0,
+  "white_pixels": 71905,
+  "visible_pixels": 1215240,
+  "white_coverage_inside_print_area": 0.05916938217965176,
+  "relief_basis": "white ink stacking based on visually raised/protruding image texture: contours, folds, grooves, engraved texture, object edges, and approved outer ornament lines",
+  "notes": [
+    "White pixels mean raised white-ink stacking.",
+    "Black pixels mean no white ink.",
+    "Broad flat brightness/glow areas are intentionally not treated as relief."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "status": "approved",
+  "capture_method": "built_in_image_generation_candidate",
+  "candidate_type": "front_reverse_pair",
+  "project_folder": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv",
+  "front_source": "C:\\Users\\zlz\\.codex\\sessions\\2026\\07\\05\\rollout-2026-07-05T12-33-24-019f308d-745e-7132-a365-4fc21258bbb8.jsonl::ig_03e2efacf062a795016a4a167bbfc8819983aca0750c8becd5",
+  "reverse_source": "C:\\Users\\zlz\\.codex\\sessions\\2026\\07\\05\\rollout-2026-07-05T12-33-24-019f308d-745e-7132-a365-4fc21258bbb8.jsonl::ig_03e2efacf062a795016a4a16c9c57c81998f286363a3206076",
+  "front_prompt_preview": "Use case: stylized-concept Asset type: raw CMYK candidate preview for a 40 mm round UV commemorative coin, front side only. Create a true circular, front-facing, flat orthographic production artwork disk. Include only pr",
+  "reverse_prompt_preview": "Use case: stylized-concept Asset type: raw CMYK candidate preview for a 40 mm round UV commemorative coin, reverse side only. Create a true circular, front-facing, flat orthographic production artwork disk. Include only ",
+  "created_at": "2026-07-05T16:34:42",
+  "approval_rule": "Candidate images are outside the product folder. If rejected, delete them. Only approved raw candidates may be copied into qa/approved_raw_cmyk_*; production/ is reserved for postprocessed final layers.",
+  "approved_at": "2026-07-05T16:55:48",
+  "approved_raw_dir": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\qa\\approved_raw_cmyk_20260705-165548",
+  "front_approved_raw": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\qa\\approved_raw_cmyk_20260705-165548\\front_CMYK_Color_Print_Layer.approved-raw.png",
+  "reverse_approved_raw": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\qa\\approved_raw_cmyk_20260705-165548\\reverse_CMYK_Color_Print_Layer.approved-raw.png",
+  "candidate_cleanup": "candidate images deleted after approved raw staging",
+  "next_step": "Run remove_uv_print_background.py, normalize_uv_circle_png.py, write_cmyk_ai_manifest.py, and qa_uv_layers.py before writing final production layers."
+}

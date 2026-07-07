@@ -1,0 +1,38 @@
+# Manual UV Layer Checklist
+
+- [ ] Front and reverse both have CMYK and white-channel layers.
+- [ ] White-channel mode is `flat_white_support` and the factory notes use the same meaning.
+- [ ] Approved design plan is saved locally as `brief/approved_design_plan.md`.
+- [ ] Direct CMYK prompts are saved in `production/stage2_cmyk_ai_prompt.md` or another recorded prompt file.
+- [ ] Raw CMYK candidate images were shown to the user before background removal, crop, normalization, production write, manifest write, or QA.
+- [ ] Approved raw CMYK candidates are stored in `qa/approved_raw_cmyk_*`; rejected/pending candidates are not in `production/`.
+- [ ] Background removal was performed with `remove_uv_print_background.py` or an equivalent documented method before circle normalization.
+- [ ] `production/` contains only final postprocessed transparent production layers, not raw AI outputs or background-removal drafts.
+- [ ] The approved design plan clearly identifies the physical metal border and any printed decorative border.
+- [ ] For normal 35-40 mm round coins, the physical metal border is approximately 1 mm and the CMYK print area is approximately the coin diameter minus 2 mm unless the project/factory says otherwise.
+- [ ] Actual-size proof at 40 mm confirms required text, core symbols, decorative rings, dense detail, and color contrast remain producible for UV printing.
+- [ ] CMYK PNG canvas is trimmed to the actual circular artwork edge; there is no extra transparent reserve around the print artwork.
+- [ ] CMYK source manifest records AI image generation/editing from the approved design plan and authorized references.
+- [ ] CMYK layers are not script crops, threshold output, background-removal cutouts, or unapproved prompt-only redesigns.
+- [ ] Stage 2 CMYK QA passed with `qa_uv_layers.py <project-folder> --stage cmyk --strict-png`.
+- [ ] CMYK layers are PNG files on 1:1 square canvases with centered true circular alpha touching the canvas edge.
+- [ ] CMYK artwork is full-bleed to the printed artwork edge after background removal and trimming.
+- [ ] Fine CMYK UV detail was preserved where it remains readable at actual size; detail was simplified only when it collapses into noise.
+- [ ] Large black areas use lower saturation, lifted shadows, separated midtones, and visible texture rather than crushed solid black.
+- [ ] Printed decorative borders, text bands, pattern bands, rays, inner frames, and texture borders inside the physical metal border are preserved in CMYK.
+- [ ] CMYK layers have no white border, white exterior, white fringe, chroma-key/color-field residue, gray halo, missing background near trim, perspective ellipse, or semi-transparent feathered edge.
+- [ ] Dark/pale edge issues were diagnosed by alpha and RGB pixels before changing artwork: viewer background, hidden RGB, real printed design, or actual residue.
+- [ ] If radial normalization visibly distorted the design, the source was regenerated or the least disruptive acceptable normalization was selected; no invented rim was added.
+- [ ] Production layers contain no physical metal rim, blank coin edge, thick outer metal ring, raised rim, bevel, shadow, lighting, or display background.
+- [ ] Production layers do not remove intentional flat printed decorative lines, text rings, star rings, pattern rings, ornaments, or decorative borders merely because they are circular or close to the print edge.
+- [ ] Same-side CMYK and white channel dimensions match exactly.
+- [ ] Same-side center, scale, text position, and artwork position match.
+- [ ] White channels implement only the declared project mode, not a mixed or grayscale preview.
+- [ ] White channels are pure black/white only.
+- [ ] White channels are based on approved CMYK masters and add no new elements.
+- [ ] White channels exclude dense background texture, tiny dust, smoke, stars, hair, and large dark gradients.
+- [ ] White-channel generation method is recorded or reproducible, for example `generate_white_relief_channel.py` with the declared white-channel mode.
+- [ ] Final full QA passed with `qa_uv_layers.py <project-folder> --stage full --strict-png`.
+- [ ] Required text spelling is correct and not cropped.
+- [ ] UV color risks are documented.
+- [ ] Copyright, cultural, official-symbol, and sensitive-topic risks are resolved or disclosed.

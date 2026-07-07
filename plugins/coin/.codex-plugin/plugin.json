@@ -1,0 +1,21 @@
+{
+  "name": "coin",
+  "version": "0.1.0+codex.20260707142411",
+  "description": "Stage-split production-safe UV/CMYK commemorative coin workflow for Western collector markets.",
+  "author": {
+    "name": "Local developer"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Coin",
+    "shortDescription": "Design factory-ready UV collector coin artwork.",
+    "longDescription": "A stage-split production-safe workflow for UV/CMYK commemorative coins, with dedicated skills for concepts, CMYK candidates, CMYK postprocessing, white/raised channels, series variants, circular production QA, and factory handoff.",
+    "developerName": "Local developer",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": "Use $uv-coin-design as the router, execute its mandatory workflow bootstrap, then route to the smallest matching coin sub-skill: $uv-coin-concepts, $uv-coin-cmyk-candidates, $uv-coin-cmyk-production, $uv-coin-white-relief, or $uv-coin-series. Read references/end_to_end_control_flow.md for full lifecycle control, contradiction handling, and approval gates; read references/fast_workflow.md for the shared command map. Obey the CMYK candidate approval gate and preserve production-safe UV coin geometry."
+  }
+}

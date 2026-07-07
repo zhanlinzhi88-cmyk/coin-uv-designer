@@ -1,0 +1,6 @@
+interface:
+  display_name: "UV Coin CMYK Candidates"
+  short_description: "Turn approved project plans into raw CMYK image candidates and relief-intent approval records."
+  brand_color: "#245C73"
+  default_prompt: "Use $uv-coin-cmyk-candidates after $uv-coin-concepts has created a project folder and saved brief/approved_design_plan.md, then generate CMYK prompts, create production/white_relief_intent_manifest.json for raised_white_build projects, call the built-in image generation tool by default, create raw CMYK candidate images, and stop for candidate approval before production processing."
+

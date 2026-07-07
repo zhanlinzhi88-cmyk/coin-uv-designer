@@ -1,0 +1,5 @@
+interface:
+  display_name: "UV Coin Design Router"
+  short_description: "Route coin work to focused production skills."
+  brand_color: "#245C73"
+  default_prompt: "Use $uv-coin-design as the router, execute its mandatory workflow bootstrap, route to the smallest matching sub-skill, read references/end_to_end_control_flow.md for lifecycle control and references/fast_workflow.md for command context, obey the CMYK candidate approval gate, and preserve production-safe UV coin geometry."

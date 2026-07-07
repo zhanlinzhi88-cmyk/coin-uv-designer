@@ -1,0 +1,31 @@
+{
+  "method": "quick_cmyk_relief_contour_suggestion",
+  "cmyk_layer": "C:\\Users\\13533687462\\AppData\\Local\\Temp\\codex-clipboard-5a23e9b8-25f9-4098-b6dc-069572d02834.png",
+  "output": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_channel_v4_balanced.png",
+  "overlay_proof": "D:\\Users\\13533687462\\Documents\\Product Design\\coin-uv-designer\\outputs\\white-relief-20260701-last-supper\\last_supper_white_relief_overlay_v4_balanced.png",
+  "size": [
+    1244,
+    1244
+  ],
+  "mode": "L",
+  "values": [
+    0,
+    255
+  ],
+  "same_canvas_as_cmyk": true,
+  "center_source": "cmyk_canvas_center",
+  "requires_user_approval": true,
+  "not_final_factory_channel": true,
+  "relief_basis": "white ink stacking on visually raised/protruding CMYK texture and contour lines",
+  "object_zones": [],
+  "exclude_outer_radius_ratio": 1.0,
+  "coverage_target": 0.1,
+  "visible_pixels": 1215240,
+  "white_pixels": 96415,
+  "coverage_inside_print_area": 0.07933823771436095,
+  "candidate_zone_pixels": 1214855,
+  "threshold": 0.32014718651771545,
+  "warnings": [
+    "No --object-zone supplied; suggestion includes the full printable CMYK layer, including approved background texture and printed outer decorations. Review carefully to remove non-design noise or physical-rim residue."
+  ]
+}

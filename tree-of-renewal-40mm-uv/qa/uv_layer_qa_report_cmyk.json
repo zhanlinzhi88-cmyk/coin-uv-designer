@@ -1,0 +1,76 @@
+{
+  "project_folder": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv",
+  "stage": "cmyk",
+  "white_channel_mode": "flat_white_support",
+  "geometry_mode": "circular_uv",
+  "print_geometry": {
+    "cmyk_canvas_mode": "trimmed_to_print_artwork",
+    "canvas_diameter_mm": 40.0,
+    "physical_metal_border_mm": 1.0,
+    "cmyk_inner_print_diameter_mm": 38.0
+  },
+  "checked_at": "2026-07-05T17:11:40",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    "Manual check still required: no physical metal rim, blank coin edge, bevel, shadow, lighting, or display background.",
+    "Manual check still required: printed decorative borders, text bands, pattern bands, rays, inner frames, and texture borders inside the physical metal border are preserved in CMYK.",
+    "Manual check still required: CMYK print artwork is trimmed to the actual printed artwork edge when cmyk_canvas_mode=trimmed_to_print_artwork, with no extra transparent reserve.",
+    "Manual check still required: CMYK and white channel centers, artwork scale, and text positions align.",
+    "Manual check still required: spelling, safe margins, copyright/IP, and cultural risks."
+  ],
+  "layers": {
+    "front": {
+      "CMYK_Color_Print_Layer": {
+        "path": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\production\\front_CMYK_Color_Print_Layer.png",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGBA",
+        "format": "PNG",
+        "alpha_values_count": 2,
+        "alpha_values_preview": [
+          0,
+          255
+        ],
+        "corner_alpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "center_alpha": 255,
+        "perfect_circle_alpha": true,
+        "no_visible_white_edge": true,
+        "no_visible_chroma_key_edge": true
+      }
+    },
+    "reverse": {
+      "CMYK_Color_Print_Layer": {
+        "path": "F:\\Users\\zlz\\Documents\\Design\\coin-uv-designer\\tree-of-renewal-40mm-uv\\production\\reverse_CMYK_Color_Print_Layer.png",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGBA",
+        "format": "PNG",
+        "alpha_values_count": 2,
+        "alpha_values_preview": [
+          0,
+          255
+        ],
+        "corner_alpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "center_alpha": 255,
+        "perfect_circle_alpha": true,
+        "no_visible_white_edge": true,
+        "no_visible_chroma_key_edge": true
+      }
+    }
+  }
+}

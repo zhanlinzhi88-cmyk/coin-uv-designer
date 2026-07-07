@@ -1,0 +1,22 @@
+{
+  "project_name": "tree-of-renewal-40mm-uv",
+  "project_slug": "tree-of-renewal-40mm-uv",
+  "created_at": "2026-07-05T16:00:32",
+  "production_process": "UV CMYK color print + flat white opacity/brightness support",
+  "white_channel_mode": "flat_white_support",
+  "size_mm": "40",
+  "shape": "round",
+  "geometry_mode": "circular_uv",
+  "cmyk_canvas_mode": "trimmed_to_print_artwork",
+  "canvas_diameter_mm": 40.0,
+  "physical_metal_border_mm": 1.0,
+  "cmyk_inner_print_diameter_mm": 38.0,
+  "print_geometry_note": "Physical metal border is not CMYK artwork. Final CMYK PNGs are trimmed to the actual printed artwork edge; printed decorative borders inside the metal border remain part of the CMYK print layer.",
+  "target_market": "Europe and North America",
+  "standard_layers": [
+    "front_CMYK_Color_Print_Layer.png",
+    "front_White_Raised_Relief_Channel.png",
+    "reverse_CMYK_Color_Print_Layer.png",
+    "reverse_White_Raised_Relief_Channel.png"
+  ]
+}

@@ -1,0 +1,5 @@
+interface:
+  display_name: "UV Coin Concepts"
+  short_description: "Analyze requirements, parse references, propose plans, and create the selected project folder."
+  brand_color: "#245C73"
+  default_prompt: "Use $uv-coin-concepts to read and analyze requirements, parse reference images, check religious/political/military sensitivity, provide design plans, and after the user selects a plan create a separate project folder with the approved design plan before image generation or production."

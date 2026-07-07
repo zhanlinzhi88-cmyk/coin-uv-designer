@@ -1,20 +1,20 @@
 {
-  "name": "commemorative-coin-uv-workflow",
-  "interface": {
-    "displayName": "Commemorative Coin UV Workflow"
-  },
-  "plugins": [
-    {
-      "name": "commemorative-coin-uv-designer",
-      "source": {
-        "source": "local",
-        "path": "./plugins/commemorative-coin-uv-designer"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
-    }
-  ]
+    "name":  "commemorative-coin-uv-workflow",
+    "interface":  {
+                      "displayName":  "Commemorative Coin UV Workflow"
+                  },
+    "plugins":  [
+                    {
+                        "name":  "coin",
+                        "source":  {
+                                       "source":  "local",
+                                       "path":  "./plugins/coin"
+                                   },
+                        "policy":  {
+                                       "installation":  "AVAILABLE",
+                                       "authentication":  "ON_INSTALL"
+                                   },
+                        "category":  "Productivity"
+                    }
+                ]
 }
